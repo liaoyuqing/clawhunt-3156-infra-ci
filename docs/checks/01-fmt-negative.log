@@ -1,2 +1,5 @@
+command: terraform fmt -check -recursive infra   (本地负向样本 infra/envs/dev/format-drift.tf，仅含缩进偏差)
+exit: 3
+
 infra\envs\dev\format-drift.tf
 FMT_CHECK_EXIT=3

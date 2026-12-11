@@ -1,0 +1,19 @@
+# GitHub Actions, real run: main pipeline on pull request #1
+# pull_request run 48832868544  conclusion=failure
+# seven jobs green; the only red job is the plan job, because this account has no
+# cloud credentials configured in the dev Environment (honest environment boundary)
+
+JOB  terraform fmt              conclusion=success
+JOB  terraform validate (dev)    conclusion=success
+JOB  terraform validate (test)   conclusion=success
+JOB  terraform validate (prod)   conclusion=success
+JOB  tflint (alicloud ruleset)  conclusion=success
+JOB  checkov (high severity)    conclusion=success
+JOB  plan comment scripts      conclusion=success
+JOB  terraform plan (dev only)  conclusion=failure
+
+# real output of failing job 150151679775 (timestamps removed)
+  ALICLOUD_SECRET_KEY: 
+Planning failed. Terraform encountered an error while generating this plan.
+Error: configuring Terraform Alibaba Cloud Provider: no valid credential sources for Terraform Alibaba Cloud Provider found.
+##[error]Process completed with exit code 1.

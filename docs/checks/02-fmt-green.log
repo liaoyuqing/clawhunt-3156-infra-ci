@@ -1,1 +1,4 @@
-﻿FMT_CHECK_EXIT=0
+command: terraform fmt -check -recursive infra
+exit: 0
+
+no files listed above means every file is canonically formatted

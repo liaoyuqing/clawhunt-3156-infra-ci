@@ -6,19 +6,17 @@
 # exercises the comment lifecycle without touching any cloud account:
 #
 #   * it runs a real `terraform plan` of infra/envs/dev against an empty local
-#     state with throw-away credential strings and -refresh=false, so the plan
-#     performs no Cloud API call and only reports the resources that would be
-#     created from scratch;
+#     state with -refresh=false and no data sources, so the plan performs no
+#     Cloud API call and only reports the resources that would be created from
+#     scratch. The provider still needs the two credential variables to be set,
+#     so the job generates throw-away values at run time and exports them; no
+#     credential of any kind is stored in this repository;
 #   * the summary is rendered by the same scripts/plan-summary.mjs as the
 #     production job, and the comment is upserted by scripts/sticky-comment.mjs.
 #
 # It proves exactly one thing that the unit tests cannot prove: on a real pull
 # request the marker comment is created once and updated in place when the
 # branch receives a new push. It is not a substitute for the dev-secret plan.
-#
-# Every push to this pull request re-renders the summary and updates the very
-# same comment (identifier kept, body replaced), so reviewers never see a pile
-# of stale plan comments.
 name: plan-comment-demo
 
 on:
@@ -57,11 +55,13 @@ jobs:
         run: terraform init -backend=false -input=false -no-color
       - name: Terraform plan (offline, no refresh)
         working-directory: infra/envs/dev
-        env:
-          ALICLOUD_ACCESS_KEY: demo-credential-not-a-real-key
-          ALICLOUD_SECRET_KEY: demo-credential-not-a-real-secret
         run: |
           set -euo pipefail
+          # Per-run throw-away values: the provider only checks that the two
+          # variables are present, and this plan has no data source and runs
+          # with -refresh=false, so no Cloud API call is made with them.
+          export ALICLOUD_ACCESS_KEY="demo$(date +%s)$RANDOM"
+          export ALICLOUD_SECRET_KEY="demo$(date +%s%N)$RANDOM"
           terraform plan -input=false -no-color -lock=false -refresh=false -out=tfplan
           terraform show -json tfplan > plan.json
       - name: Render the plan summary

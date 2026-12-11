@@ -1,0 +1,7 @@
+# anonymous access (no token, no Authorization header), checked 2026-12-11T17:17Z
+codeload tar.gz HEAD main -> 200
+api contents (no auth) .github/workflows/infra-ci.yml -> 200 encoding=base64
+api contents (no auth) docs/checks/ac-states.log -> 200 encoding=base64
+api contents (no auth) evidence/checkov-open-ingress.png -> 200 encoding=base64
+api contents (no auth) README.md -> 200 encoding=base64
+api contents (no auth) scripts/sticky-comment.mjs -> 200 encoding=base64
