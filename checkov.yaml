@@ -1,0 +1,18 @@
+# Checkov configuration for the membership-space infrastructure.
+# Only the three high-severity policies below are enforced; each maps to one
+# non-negotiable rule from the security baseline of this platform.
+framework:
+  - terraform
+directory:
+  - infra
+external-checks-dir:
+  - checkov-policies
+check:
+  - CKV_ALI_OSS_PUBLIC_ACL
+  - CKV_ALI_RDS_PUBLIC_IPS
+  - CKV_ALI_SG_OPEN_INGRESS
+compact: true
+quiet: true
+soft-fail: false
+hard-fail-on:
+  - HIGH

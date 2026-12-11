@@ -1,0 +1,22 @@
+pipeline evidence summary (generated from the logs in this directory)
+
+terraform 1.9.8 / tflint 0.66.0 + ruleset.alicloud 0.1.0 / checkov 3.4.14 / node 26.13.1
+
+command                                              result
+---------------------------------------------------  ------------------------------------
+terraform fmt -check -recursive infra (with drift)   exit 3, lists format-drift.tf
+terraform fmt -check -recursive infra (fixed)        exit 0
+envs/dev   terraform init -backend=false             exit 0
+envs/dev   terraform validate                        exit 0
+envs/test  terraform init -backend=false             exit 0
+envs/test  terraform validate                        exit 0
+envs/prod  terraform init -backend=false             exit 0
+envs/prod  terraform validate                        exit 0
+tflint (alicloud ruleset, 7 directories)             exit 0, no issues
+checkov --config-file checkov.yaml (with open rule)   exit 1, CKV_ALI_SG_OPEN_INGRESS FAILED
+checkov --config-file checkov.yaml (fixed)           exit 0, 2 passed, 0 failed
+node --test tests/                                   10 passed, exit 0
+terraform plan (dev, demo credentials)               exit 0, 8 to add
+plan summary + comment dry run (two runs)            identical body SHA256
+
+full logs: docs/checks/01..10

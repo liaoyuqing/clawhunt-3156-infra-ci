@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Static checks for .github/workflows/infra-ci.yml.
+
+GitHub Actions cannot be executed on this machine, so the workflow is
+validated structurally: YAML syntax, action SHA pinning, permissions, path
+filters, the dev-only plan job, and the absence of any apply step.
+"""
+import re
+import sys
+
+import yaml
+
+WORKFLOW = ".github/workflows/infra-ci.yml"
+SHA = re.compile(r"@[0-9a-f]{40}$")
+results = []
+
+
+def check(name, condition):
+    results.append((name, bool(condition)))
+
+
+with open(WORKFLOW, encoding="utf-8") as handle:
+    doc = yaml.safe_load(handle)
+
+triggers = doc.get(True) or doc.get("on")
+check("workflow is a mapping", isinstance(doc, dict))
+check("triggers include push and pull_request", isinstance(triggers, dict) and {"push", "pull_request"} <= set(triggers))
+for trigger in ("push", "pull_request"):
+    paths = triggers[trigger].get("paths", [])
+    check(f"{trigger} paths include infra/**", "infra/**" in paths)
+
+permissions = doc.get("permissions", {})
+check("contents: read", permissions.get("contents") == "read")
+check("pull-requests: write", permissions.get("pull-requests") == "write")
+
+jobs = doc.get("jobs", {})
+check("all jobs present", {"terraform-fmt", "terraform-validate", "tflint", "checkov", "plan-dev", "comment-scripts"} <= set(jobs))
+
+uses_entries = []
+for job in jobs.values():
+    for step in job.get("steps", []) or []:
+        if "uses" in step:
+            uses_entries.append(step["uses"])
+check("third-party actions pinned to a full commit SHA", bool(uses_entries) and all(SHA.search(u) for u in uses_entries))
+
+apply_hits = []
+for name, job in jobs.items():
+    for step in job.get("steps", []) or []:
+        command = str(step.get("run", ""))
+        if "terraform apply" in command:
+            apply_hits.append(name)
+check("workflow never runs terraform apply", not apply_hits)
+
+fmt = jobs["terraform-fmt"]
+fmt_runs = " ".join(str(s.get("run", "")) for s in fmt.get("steps", []))
+check("fmt job checks recursively", "terraform fmt -check -recursive" in fmt_runs)
+
+matrix = jobs["terraform-validate"].get("strategy", {}).get("matrix", {}).get("environment", [])
+check("validate matrix is dev/test/prod", matrix == ["dev", "test", "prod"])
+
+tflint_runs = " ".join(str(s.get("run", "")) for s in jobs["tflint"].get("steps", []))
+check("tflint job builds the alicloud ruleset", "tflint-ruleset-alicloud" in tflint_runs)
+check("tflint job uses the committed config", 
+      "--config" in tflint_runs and ".tflint.hcl" in tflint_runs)
+
+checkov_steps = jobs["checkov"].get("steps", [])
+check("checkov job uses checkov.yaml", any(s.get("with", {}).get("config_file") == "checkov.yaml" for s in checkov_steps))
+check("checkov job fails on findings", all(s.get("with", {}).get("soft_fail", False) is False for s in checkov_steps))
+
+plan = jobs["plan-dev"]
+check("plan job is limited to dev", plan.get("environment") == "dev")
+check("plan job is pull-request only", "pull_request" in str(plan.get("if", "")))
+plan_runs = " ".join(str(s.get("run", "")) for s in plan.get("steps", []))
+check("plan job renders a summary and upserts one comment",
+      "plan-summary.mjs" in plan_runs and "sticky-comment.mjs" in plan_runs)
+check("plan job does not target prod", "envs/prod" not in plan_runs and "prod" not in str(plan.get("environment", "")))
+
+failed = [name for name, ok in results if not ok]
+for name, ok in results:
+    status = "PASS" if ok else "FAIL"
+    print(f"[{status}] {name}")
+if failed:
+    print(f"\n{len(failed)} check(s) failed")
+    sys.exit(1)
+print(f"\n{len(results)} checks passed")

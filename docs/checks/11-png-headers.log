@@ -1,0 +1,7 @@
+﻿checkov-open-ingress.png: signature=ok width=1500 height=307 bytes=18223
+fmt-drift.png: signature=ok width=1500 height=174 bytes=8475
+pipeline-green.png: signature=ok width=1500 height=554 bytes=40948
+pr-comment-dryrun.png: signature=ok width=1500 height=1086 bytes=60288
+all PNG headers valid
+
+PNG_CHECK_EXIT=0

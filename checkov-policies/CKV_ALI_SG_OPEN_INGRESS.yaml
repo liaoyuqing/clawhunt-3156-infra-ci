@@ -1,0 +1,19 @@
+metadata:
+  id: "CKV_ALI_SG_OPEN_INGRESS"
+  name: "Ensure security group ingress rules do not allow 0.0.0.0/0"
+  category: "NETWORKING"
+  severity: "HIGH"
+definition:
+  or:
+    - cond_type: attribute
+      resource_types:
+        - alicloud_security_group_rule
+      attribute: type
+      operator: not_equals
+      value: "ingress"
+    - cond_type: attribute
+      resource_types:
+        - alicloud_security_group_rule
+      attribute: cidr_ip
+      operator: not_equals
+      value: "0.0.0.0/0"

@@ -1,0 +1,13 @@
+{
+  "name": "clawhunt-3156-infra-ci",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Infrastructure CI for the member-space platform (terraform fmt, validate, tflint, checkov, dev plan comment).",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

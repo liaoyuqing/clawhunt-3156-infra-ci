@@ -1,0 +1,2 @@
+infra\envs\dev\format-drift.tf
+FMT_CHECK_EXIT=3

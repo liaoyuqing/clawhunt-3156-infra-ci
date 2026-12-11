@@ -1,0 +1,12 @@
+metadata:
+  id: "CKV_ALI_RDS_PUBLIC_IPS"
+  name: "Ensure RDS instances do not allow connections from 0.0.0.0/0"
+  category: "DATABASE"
+  severity: "HIGH"
+definition:
+  cond_type: attribute
+  resource_types:
+    - alicloud_db_instance
+  attribute: security_ips
+  operator: not_contains
+  value: "0.0.0.0/0"
