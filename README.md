@@ -19,7 +19,8 @@
 | `infra/envs/` | dev / test / prod 三套环境 |
 | `scripts/plan-summary.mjs` | 把计划转成不含任何属性值的摘要 |
 | `scripts/sticky-comment.mjs` | 查找并更新带固定标记的 PR 评论，重复运行只维护一条 |
-| `scripts/check-workflow.py` | 工作流静态检查 31 项（单工作流、SHA 固定、权限、路径、plan 范围、只读策略、离线计划降级、Node 固定 22.14.0、lockfile） |
+| `scripts/check-workflow.py` | 工作流静态检查 33 项（单工作流、SHA 固定、顶层只读权限与 plan-dev 作业级写权限、路径、plan 范围、只读策略、离线计划降级、Node 固定 22.14.0、lockfile） |
+| `tests/plan-summary.redaction.test.mjs` | 用含密码/CIDR/连接串的 plan fixture 断言摘要只出现地址与动作 |
 | `scripts/reproduce-negative.mjs` | 一条命令离线复现 AC1/AC2：临时副本注入负向文件 → 断言 fmt 与 checkov 非零且命中策略 → 干净副本断言两者为 0 |
 | `scripts/scan-comment.mjs` | 扫描评论正文，断言不含密码/密钥/连接串（19 项） |
 | `package.json` / `package-lock.json` | 运行时只要求 Node 22.x，`engines` 固定 `>=22 <23`；零第三方依赖，lockfile 仍然提交 |
@@ -97,7 +98,7 @@ checkov --config-file checkov.yaml
 node --test
 ```
 
-预期 11 个用例全部通过、退出码 0（`docs/checks/25-sticky-e2e.log`）。7 个单元用例覆盖计划计数、标记唯一、评论不含属性值、密钥样式文本清理、缺少 token 时拒绝请求；1 个端到端用例起一个本地 `node:http` mock GitHub API（不联网），驱动真实 CLI 两次：第一次创建 1 条评论，第二次改内容后仍然只有 1 条、id 与 `created_at` 不变、`updated_at` 前进、标记恰好一次，最后把生成的评论正文交给 `scan-comment.mjs` 断言 0 命中。
+预期 12 个用例全部通过、退出码 0（`docs/checks/25-sticky-e2e.log`）。8 个单元用例覆盖计划计数、标记唯一、评论不含属性值、密钥样式文本清理、缺少 token 时拒绝请求，并用含密码/CIDR/安全组 IP 列表/连接串的 plan fixture 断言摘要里这些值一个都不出现；1 个端到端用例起一个本地 `node:http` mock GitHub API（不联网），驱动真实 CLI 两次：第一次创建 1 条评论，第二次改内容后仍然只有 1 条、id 与 `created_at` 不变、`updated_at` 前进、标记恰好一次，最后把生成的评论正文交给 `scan-comment.mjs` 断言 0 命中。
 
 ### 6. 一条命令离线复现 AC1 与 AC2
 
@@ -105,7 +106,7 @@ node --test
 node scripts/reproduce-negative.mjs
 ```
 
-脚本把仓库复制到系统临时目录，写入一个格式错误且入站规则开放到任意源的负向文件，断言 `terraform fmt -check -recursive` 非零、`checkov` 非零且输出含 `CKV_ALI_SG_OPEN_INGRESS` 与失败资源，再在干净副本上断言两者都为 0；全部成立才退出 0，并逐条打印 EXIT 与命中行（`docs/checks/24-reproduce-negative.log`）。需要 PATH 上有 terraform 与 checkov。
+脚本把仓库复制到系统临时目录，写入一个格式错误且入站规则开放到任意源的负向文件，断言 `terraform fmt -check -recursive` 非零、`checkov` 非零且输出含 `CKV_ALI_SG_OPEN_INGRESS` 与失败资源，再在干净副本上断言两者都为 0；全部成立才退出 0，并逐条打印 EXIT 与命中行（`docs/checks/24-reproduce-negative.log`）。前置条件：Node 22.14.0（`engines` 已锁）、Terraform 1.9.8（PATH 或 `TERRAFORM_BIN`）、Checkov 3.4.x（PATH 或 `CHECKOV_BIN`）。缺工具时脚本打印明确的「[MISSING]」提示并以 EXIT=2 结束（`docs/checks/26-prerequisites.log`）。
 
 ### 7. 计划摘要与评论干跑
 
@@ -123,7 +124,7 @@ node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run
 `infra-ci.yml` 的 `plan-dev` 作业只在 PR 上运行，并在作业内部判断凭据：
 
 - 配了 GitHub Environment `dev` 的 `ALICLOUD_ACCESS_KEY` / `ALICLOUD_SECRET_KEY`：跑真实云端计划（只读 RAM 凭据，不写云端）。
-- 没配 secrets：运行时生成一次性凭据值（`plan-only-...`）、加 `-refresh=false`、空 state、无 data source，做离线计划；step summary 里明确写“本次为离线计划”。本仓库没有云端账号，因此线上只展示离线模式，同一作业支持真跑。
+- 没配 secrets：运行时生成一次性凭据值（`plan-only-...`）、加 `-refresh=false`、空 state、无 data source，做离线计划；step summary 里明确写“本次为离线计划”以及“离线模式仅验证 plan→摘要→单条评论链路；state 为空，因此计划为全量创建，不代表线上资源差异”。本仓库没有云端账号，因此线上只展示离线模式，同一作业支持真跑。
 
 两种模式共用同一份 `scripts/plan-summary.mjs` 与 `scripts/sticky-comment.mjs`，评论由 `plan-dev` 自己创建或更新：
 
@@ -145,11 +146,11 @@ node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run
 | comment-scripts | `node --test`（Node 22，已固定 setup-node 版本） |
 | plan-dev | 只在 PR 上运行、只针对 dev；凭据优先取 Environment `dev` 的 secrets，缺失时降级为离线计划；生成计划摘要并 upsert 唯一评论 |
 
-权限为 `contents: read`、`pull-requests: write`。所有第三方 action 都用完整 commit SHA 固定，版本见工作流行内注释。流水线不执行 `terraform apply`，prod 不参与 plan。
+权限最小化：顶层只有 `contents: read`；仅 `plan-dev` 作业用作业级 `permissions` 加 `pull-requests: write`，其余作业没有任何写权限，`check-workflow.py` 会断言这一点。所有第三方 action 都用完整 commit SHA 固定，版本见工作流行内注释。流水线不执行 `terraform apply`，prod 不参与 plan。
 
 ### plan 用 RAM 子账号的最小权限
 
-`policies/ci-plan-ram-policy.json` 只授予 `vpc/ecs/oss/rds/slb/ram` 的 `Describe*`、`List*`、`Get*` 与 `sts:GetCallerIdentity`，没有任何 `Create/Update/Delete`：plan 读取远端状态和属性只需要读权限，写权限不在 plan 的授权范围内。`scripts/check-workflow.py` 会断言该策略存在且不含写动作（`docs/checks/12-workflow-static.log`，31 项断言）。
+`policies/ci-plan-ram-policy.json` 只授予 `vpc/ecs/oss/rds/slb/ram` 的 `Describe*`、`List*`、`Get*` 与 `sts:GetCallerIdentity`，没有任何 `Create/Update/Delete`：plan 读取远端状态和属性只需要读权限，写权限不在 plan 的授权范围内。`scripts/check-workflow.py` 会断言该策略存在且不含写动作（`docs/checks/12-workflow-static.log`，33 项断言）。
 
 ### sticky 评论逻辑
 
@@ -175,9 +176,10 @@ node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run
 | `docs/checks/09-unit-tests.log` | 早期 10 个 Node 用例的快照（当前 11 个，见 25） |
 | `docs/checks/10-sticky-dryrun.log` | 真实计划摘要 + 两次干跑（正文一致） |
 | `docs/checks/11-png-headers.log` | PNG 文件头校验（签名/宽高/字节数，5 张） |
-| `docs/checks/12-workflow-static.log` | 工作流静态检查 31 项 |
+| `docs/checks/12-workflow-static.log` | 工作流静态检查 33 项 |
 | `docs/checks/24-reproduce-negative.log` | 离线复现 AC1+AC2 的完整输出（5/5 断言，EXIT=0） |
-| `docs/checks/25-sticky-e2e.log` | 本地 mock GitHub API 的端到端测试输出（11/11，EXIT=0） |
+| `docs/checks/25-sticky-e2e.log` | 端到端 + 敏感属性删除测试输出（12/12，EXIT=0） |
+| `docs/checks/26-prerequisites.log` | 工具版本，以及缺少 terraform / checkov 时的明确报错与非零退出（EXIT=2） |
 | `docs/checks/14-comment-content-scan.log` | 真实评论正文的 19 项内容扫描 |
 | `docs/checks/15-actions-main-run.log` | main 真实 Actions 全绿（run 48849180001） |
 | `docs/checks/16-actions-negative-fmt.log` | 真实 Actions 上 fmt 失败（run 48851350984） |
@@ -191,6 +193,6 @@ node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run
 
 ## 已知限制
 
-1. **没有 dev secrets 时 plan 是离线计划**：`plan-dev` 需要 GitHub Environment `dev` 的云凭据；本演示仓库未配置 secrets，所以 PR 上跑的是离线计划（占位凭据 + `-refresh=false`）。摘要与评论逻辑与真实云端计划完全一致，但“真实云端计划”这条分支只在 CI 逻辑里存在，本仓库没有可证明它的运行记录。
+1. **没有 dev secrets 时 plan 是离线计划**：`plan-dev` 需要 GitHub Environment `dev` 的云凭据；本演示仓库未配置 secrets，所以 PR 上跑的是离线计划（运行时临时凭据 + `-refresh=false`）。该模式仅验证 plan → 摘要 → 单条评论这条链路；state 为空，因此计划为全量创建，不代表线上资源差异。摘要与评论逻辑与真实云端计划完全一致，但“真实云端计划”这条分支只在 CI 逻辑里存在，本仓库没有可证明它的运行记录。
 2. **本机直连 github.com 不稳定**：部分时刻页面与 git 协议超时，所以证据由 API 日志与页面截图分别抓取；截图时间与 run 时间略有差异，文件名与 run id 一一对应。
 3. **prod 只做 validate**：按需求 prod 不参与 plan，也不执行 apply。

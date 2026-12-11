@@ -10,6 +10,7 @@ AC2|干净副本|checkov EXIT=0，Failed 0|step 4/4 -> EXIT 0，Passed checks 2 
 AC3|本地端到端（mock GitHub API）|两次运行只有 1 条评论：id/created 不变、updated 前进、标记唯一|node --test 端到端用例通过：created -> 1 条；updated -> 仍 1 条，id 相同，updated_at 前进，标记 1 次|docs/checks/25-sticky-e2e.log|PASS
 AC3|真实 PR|同一 PR 一条评论，推送更新|评论 7631351752 created 18:56:50Z / updated 19:01:05Z，comments_total=1，duplicate=0|docs/checks/20-actions-pr-plan-comment.log; docs/checks/21-pr-comment-api.log; evidence/actions-pr-comment.png|PASS
 AC4|本地端到端|端到端生成的评论正文 0 命中|scan-comment.mjs 19 项全 PASS（comment content scan passed）|docs/checks/25-sticky-e2e.log; docs/checks/14-comment-content-scan.log|PASS
+AC4|敏感属性删除|摘要只含地址与动作|tests/plan-summary.redaction.test.mjs 通过：含 password/CIDR/security_ips/连接串的 fixture，摘要中这些值与属性名 0 出现|docs/checks/25-sticky-e2e.log|PASS
 AC4|真实评论正文|0 命中|19 项全 PASS，lines=31 bytes=953|docs/checks/14-comment-content-scan.log; evidence/pr-comment-body.md|PASS
 
-# 汇总: 10/10 PASS
+# 汇总: 11/11 PASS

@@ -5,8 +5,8 @@
 [PASS] triggers include push and pull_request
 [PASS] push paths include infra/**
 [PASS] pull_request paths include infra/**
-[PASS] contents: read
-[PASS] pull-requests: write
+[PASS] top-level permissions are contents: read
+[PASS] top-level permissions grant no write scope
 [PASS] all jobs present
 [PASS] third-party actions pinned to a full commit SHA
 [PASS] workflow never runs terraform apply
@@ -18,6 +18,8 @@
 [PASS] checkov job fails on findings
 [PASS] checkov job publishes failing check ids to the job summary
 [PASS] plan job is limited to dev
+[PASS] plan job adds pull-requests: write on the job itself
+[PASS] no other job can write pull requests
 [PASS] plan job is pull-request only
 [PASS] plan job renders a summary and upserts one comment
 [PASS] plan job does not target prod
@@ -33,7 +35,7 @@
 [PASS] offline negative reproduction script is committed
 [PASS] sticky comment end-to-end test is committed
 
-31 checks passed
+33 checks passed
 
 EXIT=
 0

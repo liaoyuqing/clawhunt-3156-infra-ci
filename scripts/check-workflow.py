@@ -31,8 +31,9 @@ for trigger in ("push", "pull_request"):
     check(f"{trigger} paths include infra/**", "infra/**" in paths)
 
 permissions = doc.get("permissions", {})
-check("contents: read", permissions.get("contents") == "read")
-check("pull-requests: write", permissions.get("pull-requests") == "write")
+check("top-level permissions are contents: read", permissions == {"contents": "read"})
+check("top-level permissions grant no write scope",
+      not any(str(value) == "write" for value in permissions.values()) if isinstance(permissions, dict) else False)
 
 jobs = doc.get("jobs", {})
 check("all jobs present", {"terraform-fmt", "terraform-validate", "tflint", "checkov", "plan-dev", "comment-scripts"} <= set(jobs))
@@ -73,6 +74,12 @@ check("checkov job publishes failing check ids to the job summary",
 
 plan = jobs["plan-dev"]
 check("plan job is limited to dev", plan.get("environment") == "dev")
+plan_permissions = plan.get("permissions", {})
+check("plan job adds pull-requests: write on the job itself",
+      plan_permissions.get("contents") == "read" and plan_permissions.get("pull-requests") == "write")
+other_writers = [name for name, job in jobs.items() if name != "plan-dev"
+                 and str((job.get("permissions") or {}).get("pull-requests", "read")) == "write"]
+check("no other job can write pull requests", not other_writers)
 check("plan job is pull-request only", "pull_request" in str(plan.get("if", "")))
 plan_runs = " ".join(str(s.get("run", "")) for s in plan.get("steps", []))
 check("plan job renders a summary and upserts one comment",

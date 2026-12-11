@@ -24,10 +24,10 @@ on:
       - "scripts/**"
       - "tests/**"
 
-# Least privilege: the plan job is the only consumer of pull-requests: write.
+# Least privilege: every job reads the repository, and only plan-dev may
+# write the pull-request comment (that permission is granted on the job).
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: infrastructure-ci-${{ github.workflow }}-${{ github.ref }}
@@ -164,6 +164,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
+    # The only writer in this workflow: it needs to upsert the plan comment.
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -196,7 +200,8 @@ jobs:
             echo '- dev secrets 已配置：本次为真实云端计划（只读 RAM 凭据）。' >> "$GITHUB_STEP_SUMMARY"
             terraform plan -input=false -no-color -lock=false -out=tfplan
           else
-            echo '- dev secrets 未配置：本次为离线计划（运行时一次性占位凭据、-refresh=false、空 state、无 data source，不访问云端）。' >> "$GITHUB_STEP_SUMMARY"
+            echo '- dev secrets 未配置：本次为离线计划（运行时临时凭据、-refresh=false、空 state、无 data source，不访问云端）。' >> "$GITHUB_STEP_SUMMARY"
+            echo '- 离线模式仅验证 plan→摘要→单条评论链路；state 为空，因此计划为全量创建，不代表线上资源差异。' >> "$GITHUB_STEP_SUMMARY"
             export ALICLOUD_ACCESS_KEY="plan-only-$(date +%s)-$RANDOM"
             export ALICLOUD_SECRET_KEY="plan-only-$(date +%s)-$RANDOM"
             terraform plan -input=false -no-color -lock=false -refresh=false -out=tfplan

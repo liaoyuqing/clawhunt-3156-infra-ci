@@ -2,8 +2,8 @@
 # 命令：node scripts/reproduce-negative.mjs
 # terraform 1.9.8 / checkov 3.4.14 / node 26.13.1（本机）
 
-temporary work dir: <系统临时目录>/infra-ci-repro-XXXXXX（已脱敏）
-source repository:  <仓库根目录>（已脱敏）
+temporary work dir: E:/Temp/infra-ci-repro-z2ebPH
+source repository:  E:/AI接单/Clawhunt-2/delivery/work/3156/app
 terraform: terraform   checkov: checkov
 
 [PASS] step 1/4 terraform fmt -check -recursive (negative copy) -> EXIT 3 (expected non-zero)
@@ -18,4 +18,5 @@ terraform: terraform   checkov: checkov
 
 RESULT: PASS (5/5 assertions)
 
-EXIT=0
+EXIT=
+0

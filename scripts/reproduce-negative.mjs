@@ -50,8 +50,19 @@ function run(command, args, cwd) {
     : spawnSync(command, args, { cwd, encoding: "utf8" });
   return {
     status: result.status === null ? 1 : result.status,
-    output: String(result.stdout || "") + String(result.stderr || ""),
+    output: String(result.stdout || "") + String(result.stderr || "") + (result.error ? String(result.error.message) : ""),
   };
+}
+
+function requireTool(command, args, name, hint) {
+  const probe = run(command, args, ROOT);
+  if (probe.status === 0) return;
+  const detail = probe.output.split("\n").map((line) => line.trim()).filter(Boolean)[0] || "(no output)";
+  console.error("[MISSING] " + name + " 未找到或无法执行：" + command);
+  console.error("          探测命令 " + command + " " + args.join(" ") + " 返回 " + probe.status + "：" + detail);
+  console.error("          " + hint);
+  console.error("          安装后重试，或用环境变量指向可执行文件。");
+  process.exit(2);
 }
 
 function copyRepo(destination) {
@@ -74,6 +85,9 @@ function assertStep(name, actual, expected, detail) {
   console.log("[" + (ok ? "PASS" : "FAIL") + "] " + name + " -> EXIT " + actual + " (expected " + expected + ")");
   if (detail) for (const line of detail.split("\n").filter(Boolean).slice(0, 6)) console.log("       " + line.trim());
 }
+
+requireTool(terraform, ["version"], "terraform", "需要 Terraform 1.9.8：安装并加入 PATH，或设置 TERRAFORM_BIN=<可执行文件>。");
+requireTool(checkov, ["--version"], "checkov", "需要 Checkov 3.4.x：python -m pip install checkov，或设置 CHECKOV_BIN=<可执行文件>。");
 
 const workdir = mkdtempSync(join(tmpdir(), "infra-ci-repro-"));
 console.log("temporary work dir: " + workdir.replace(/\\/g, "/"));

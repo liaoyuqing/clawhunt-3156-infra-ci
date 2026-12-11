@@ -16,11 +16,13 @@ tflint --chdir=infra/modules/rds --config .tflint.hcl --format compact          
 tflint --chdir=infra/modules/security_group --config .tflint.hcl --format compact  EXIT=0
 checkov --config-file checkov.yaml                                                 EXIT=0   Passed checks: 2, Failed checks: 0, Skipped checks: 0
 node scripts/check-png.mjs evidence                                                EXIT=0   all PNG headers valid（5 张）
-python scripts/check-workflow.py                                                   EXIT=0   31 checks passed
+python scripts/check-workflow.py                                                   EXIT=0   33 checks passed
 node scripts/plan-summary.mjs --plan plan.json --environment dev --out plan-summary.json  EXIT=0
 node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run              EXIT=0   正文以标记行开头（不发起网络请求）
 
 node scripts/reproduce-negative.mjs                                                EXIT=0   RESULT: PASS (5/5 assertions)
-node --test（含 tests/sticky-comment.e2e.test.mjs，本地 mock GitHub API）          EXIT=0   11 tests / 11 pass / 0 fail
+TERRAFORM_BIN=terraform-not-installed node scripts/reproduce-negative.mjs          EXIT=2   [MISSING] terraform 未找到或无法执行（明确提示后退出）
+CHECKOV_BIN=checkov-not-installed node scripts/reproduce-negative.mjs              EXIT=2   [MISSING] checkov 未找到或无法执行（明确提示后退出）
+node --test（含 e2e 与敏感属性删除用例）                                           EXIT=0   12 tests / 12 pass / 0 fail
 
 说明：dev 的 validate 使用仓库外缓存 provider 的 .terraform 目录（离线），与 CI 上 terraform init 后 validate 等价；三个环境同一条命令均返回 0。

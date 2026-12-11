@@ -1,0 +1,21 @@
+# 前置条件与本机版本
+# 命令：terraform version / checkov --version / node -v
+
+terraform: 
+Terraform v1.9.8
+checkov: 
+3.4.14
+node: 
+v26.13.1
+
+# 缺少 terraform 时的行为（TERRAFORM_BIN=terraform-not-installed）
+[MISSING] terraform 未找到或无法执行：terraform-not-installed
+          探测命令 terraform-not-installed version 返回 1：'terraform-not-installed' is not recognized as an internal or external command,
+          需要 Terraform 1.9.8：安装并加入 PATH，或设置 TERRAFORM_BIN=<可执行文件>。
+          安装后重试，或用环境变量指向可执行文件。
+EXIT=2  # 缺少 checkov 时的行为（CHECKOV_BIN=checkov-not-installed）
+[MISSING] checkov 未找到或无法执行：checkov-not-installed
+          探测命令 checkov-not-installed --version 返回 1：'checkov-not-installed' is not recognized as an internal or external command,
+          需要 Checkov 3.4.x：python -m pip install checkov，或设置 CHECKOV_BIN=<可执行文件>。
+          安装后重试，或用环境变量指向可执行文件。
+EXIT=2
