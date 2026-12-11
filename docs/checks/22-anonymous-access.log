@@ -1,5 +1,7 @@
-# anonymous access (no token, no Authorization header), checked 2026-12-11T17:12Z
+# anonymous access (no token, no Authorization header), checked 2026-12-11T17:17Z
 codeload tar.gz HEAD main -> 200
-api contents infra-ci.yml (no auth) -> 200 size=6277 encoding=base64
-api contents ac-states.log (no auth) -> 200 size=2023 first_line=AC | 状态项 | 期望值 | 实测值 | 证据文件
-api contents evidence png (no auth) -> 200 size=18223
+api contents (no auth) .github/workflows/infra-ci.yml -> 200 encoding=base64
+api contents (no auth) docs/checks/ac-states.log -> 200 encoding=base64
+api contents (no auth) evidence/checkov-open-ingress.png -> 200 encoding=base64
+api contents (no auth) README.md -> 200 encoding=base64
+api contents (no auth) scripts/sticky-comment.mjs -> 200 encoding=base64
