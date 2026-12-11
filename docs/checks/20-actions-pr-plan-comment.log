@@ -1,7 +1,14 @@
-# GitHub Actions 真实运行：PR #1 上的 plan 摘要评论作业
-# run 48832312377（PR 打开时）conclusion=success  -> 创建评论
-# run 48832868735（第二次推送后）conclusion=success -> 更新同一条评论
-
-# 评论列表（GET /repos/{owner}/{repo}/issues/1/comments）实测：comments=1
-# id=7628172506 marker=true created=2026-12-11T17:05:39Z updated=2026-12-11T17:08:44Z
-# 第一次 create=8 个资源（829 字节），第二次 create=9 个资源（884 字节），评论 id 未变 -> 只有一条且被原地更新
+# real GitHub Actions run of the pull-request comment demonstration
+# url: https://github.com/liaoyuqing/clawhunt-3156-infra-ci/actions/runs/48840278374
+run_id: 48840278374
+run_number: 3
+workflow: plan-comment-demo
+event: pull_request
+branch: demo/pr-comment
+head_commit: 641e82d
+job 150178049495 | dev plan summary comment (offline plan) | success
+conclusion: success
+credentials: generated inside the job at run time (export ALICLOUD_ACCESS_KEY=demo$(date +%s)$RANDOM, same pattern for the secret); no credential literal exists in the repository
+plan: terraform plan -refresh=false against an empty local state, no data source, so no cloud API call is made
+comment: one marker comment on pull request #1, updated in place (see 21-pr-comment-api.log)
+screenshot: evidence/actions-pr-demo-run.png (real browser page) and evidence/actions-pr-comment.png (real browser page of the comment)

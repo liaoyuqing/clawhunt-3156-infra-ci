@@ -1,6 +1,12 @@
-command: node scripts/check-png.mjs evidence
-exit: 0
+# command: node scripts/check-png.mjs evidence
+# exit: 0
 
+actions-checkov-failure-tall.png: signature=ok width=1920 height=3400 bytes=186146
+actions-checkov-failure.png: signature=ok width=1920 height=1500 bytes=137735
+actions-checkov-job.png: signature=ok width=1920 height=1400 bytes=75502
+actions-main-green.png: signature=ok width=1920 height=1400 bytes=131671
+actions-pr-comment.png: signature=ok width=1920 height=1500 bytes=125650
+actions-pr-demo-run.png: signature=ok width=1920 height=1500 bytes=78358
 checkov-open-ingress.png: signature=ok width=1500 height=269 bytes=24993
 fmt-drift.png: signature=ok width=1500 height=307 bytes=23277
 pipeline-green.png: signature=ok width=1500 height=364 bytes=28880

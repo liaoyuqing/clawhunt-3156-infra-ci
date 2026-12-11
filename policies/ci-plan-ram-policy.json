@@ -1,0 +1,27 @@
+{
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "vpc:Describe*",
+        "vpc:List*",
+        "vpc:Get*",
+        "ecs:Describe*",
+        "ecs:List*",
+        "ecs:Get*",
+        "oss:List*",
+        "oss:Get*",
+        "rds:Describe*",
+        "rds:List*",
+        "rds:Get*",
+        "slb:Describe*",
+        "slb:List*",
+        "ram:Get*",
+        "ram:List*",
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

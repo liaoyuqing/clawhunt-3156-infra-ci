@@ -1,5 +1,5 @@
-command: python scripts/check-workflow.py
-exit: 0
+# command: python scripts/check-workflow.py
+# exit: 0
 
 [PASS] workflow is a mapping
 [PASS] triggers include push and pull_request
@@ -16,9 +16,10 @@ exit: 0
 [PASS] tflint job uses the committed config
 [PASS] checkov job uses checkov.yaml
 [PASS] checkov job fails on findings
+[PASS] checkov job publishes failing check ids to the job summary
 [PASS] plan job is limited to dev
 [PASS] plan job is pull-request only
 [PASS] plan job renders a summary and upserts one comment
 [PASS] plan job does not target prod
 
-19 checks passed
+20 checks passed
