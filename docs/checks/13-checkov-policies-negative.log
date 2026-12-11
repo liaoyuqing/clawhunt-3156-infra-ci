@@ -1,0 +1,17 @@
+﻿terraform scan results:
+
+Passed checks: 2, Failed checks: 3, Skipped checks: 0
+
+Check: CKV_ALI_OSS_PUBLIC_ACL: "Ensure OSS bucket ACLs are not public-read or public-read-write"
+	FAILED for resource: alicloud_oss_bucket_acl.negative_demo
+	Severity: HIGH
+	File: \envs\dev\security-baseline-demo.tf:2-5
+Check: CKV_ALI_SG_OPEN_INGRESS: "Ensure security group ingress rules do not allow 0.0.0.0/0"
+	FAILED for resource: alicloud_security_group_rule.negative_demo
+	Severity: HIGH
+	File: \envs\dev\security-baseline-demo.tf:18-24
+Check: CKV_ALI_RDS_PUBLIC_IPS: "Ensure RDS instances do not allow connections from 0.0.0.0/0"
+	FAILED for resource: alicloud_db_instance.negative_demo
+	Severity: HIGH
+	File: \envs\dev\security-baseline-demo.tf:7-16
+CHECKOV_EXIT=1

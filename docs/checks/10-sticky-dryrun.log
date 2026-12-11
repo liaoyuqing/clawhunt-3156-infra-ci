@@ -1,0 +1,90 @@
+﻿<!-- infra-ci:terraform-plan-summary -->
+## Terraform 计划摘要（dev）
+
+| 变更 | 数量 |
+| --- | --- |
+| create | 8 |
+| update | 0 |
+| replace | 0 |
+| delete | 0 |
+| no-op | 0 |
+
+<details><summary>资源地址（8 个）</summary>
+
+- `create` `module.assets_bucket.alicloud_oss_bucket.this`
+- `create` `module.assets_bucket.alicloud_oss_bucket_acl.this`
+- `create` `module.database.alicloud_db_instance.this`
+- `create` `module.network.alicloud_vpc.this`
+- `create` `module.network.alicloud_vswitch.this`
+- `create` `module.security_group.alicloud_security_group.this`
+- `create` `module.security_group.alicloud_security_group_rule.ingress["app-https"]`
+- `create` `module.security_group.alicloud_security_group_rule.ingress["ops-ssh"]`
+
+</details>
+
+计划基于提交 `deadbeef`。
+
+工作流运行记录：https://example.invalid/actions/runs/1001
+
+{
+  "environment": "dev",
+  "commit": "deadbeefcafe",
+  "runUrl": "https://example.invalid/actions/runs/1001",
+  "counts": {
+    "create": 8,
+    "update": 0,
+    "replace": 0,
+    "delete": 0,
+    "no_change": 0
+  },
+  "addresses": {
+    "create": [
+      "module.assets_bucket.alicloud_oss_bucket.this",
+      "module.assets_bucket.alicloud_oss_bucket_acl.this",
+      "module.database.alicloud_db_instance.this",
+      "module.network.alicloud_vpc.this",
+      "module.network.alicloud_vswitch.this",
+      "module.security_group.alicloud_security_group.this",
+      "module.security_group.alicloud_security_group_rule.ingress[\"app-https\"]",
+      "module.security_group.alicloud_security_group_rule.ingress[\"ops-ssh\"]"
+    ],
+    "update": [],
+    "replace": [],
+    "delete": []
+  }
+}
+
+DRY_RUN_1_EXIT=0
+DRY_RUN_2_EXIT=0
+--- comment body (run 1) ---
+<!-- infra-ci:terraform-plan-summary -->
+## Terraform 计划摘要（dev）
+
+| 变更 | 数量 |
+| --- | --- |
+| create | 8 |
+| update | 0 |
+| replace | 0 |
+| delete | 0 |
+| no-op | 0 |
+
+<details><summary>资源地址（8 个）</summary>
+
+- `create` `module.assets_bucket.alicloud_oss_bucket.this`
+- `create` `module.assets_bucket.alicloud_oss_bucket_acl.this`
+- `create` `module.database.alicloud_db_instance.this`
+- `create` `module.network.alicloud_vpc.this`
+- `create` `module.network.alicloud_vswitch.this`
+- `create` `module.security_group.alicloud_security_group.this`
+- `create` `module.security_group.alicloud_security_group_rule.ingress["app-https"]`
+- `create` `module.security_group.alicloud_security_group_rule.ingress["ops-ssh"]`
+
+</details>
+
+计划基于提交 `deadbeef`。
+
+工作流运行记录：https://example.invalid/actions/runs/1001
+
+SHA256_RUN1=D713E8FA3869C34AD3B364529B3608AD064FE6B10A25989073EFD68E17DE3219
+SHA256_RUN2=D713E8FA3869C34AD3B364529B3608AD064FE6B10A25989073EFD68E17DE3219
+IDENTICAL=True

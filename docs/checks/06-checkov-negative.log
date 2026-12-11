@@ -1,0 +1,9 @@
+terraform scan results:
+
+Passed checks: 2, Failed checks: 1, Skipped checks: 0
+
+Check: CKV_ALI_SG_OPEN_INGRESS: "Ensure security group ingress rules do not allow 0.0.0.0/0"
+	FAILED for resource: alicloud_security_group_rule.open_demo
+	Severity: HIGH
+	File: \envs\dev\security-group-open-demo.tf:2-9
+CHECKOV_EXIT=1

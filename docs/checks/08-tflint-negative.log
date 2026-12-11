@@ -1,0 +1,4 @@
+TFLint version 0.66.0
++ ruleset.alicloud (0.1.0)
++ ruleset.terraform (0.17.0-bundled)
+TFLINT_LOOP_EXIT=1

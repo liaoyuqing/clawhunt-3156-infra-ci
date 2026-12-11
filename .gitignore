@@ -1,0 +1,14 @@
+# Terraform working directories and local state
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+tfplan
+plan.json
+crash.log
+override.tf
+override.tf.json
+
+# Local tool output
+*.log.tmp
+.DS_Store

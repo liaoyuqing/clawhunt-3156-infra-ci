@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars for an interactive run.
+region              = "cn-shanghai"
+zone_id             = "cn-shanghai-e"
+vpc_cidr            = "10.20.0.0/16"
+vswitch_cidr        = "10.20.1.0/24"
+ops_cidr            = "10.20.2.0/24"
+bucket_name         = "memberspace-prod-assets-demo"
+rds_instance_type   = "rds.mysql.s2.xlarge"
+rds_storage_gb      = 500
+rds_deletion_protection = true

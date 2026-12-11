@@ -1,0 +1,15 @@
+metadata:
+  id: "CKV_ALI_OSS_PUBLIC_ACL"
+  name: "Ensure OSS bucket ACLs are not public-read or public-read-write"
+  category: "STORAGE"
+  severity: "HIGH"
+definition:
+  and:
+    - cond_type: attribute
+      resource_types:
+        - alicloud_oss_bucket_acl
+      attribute: acl
+      operator: not_within
+      value:
+        - "public-read"
+        - "public-read-write"
