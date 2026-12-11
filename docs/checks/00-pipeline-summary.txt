@@ -1,22 +1,24 @@
 pipeline evidence summary (generated from the logs in this directory)
 
-terraform 1.9.8 / tflint 0.66.0 + ruleset.alicloud 0.1.0 / checkov 3.4.14 / node 26.13.1
+terraform 1.9.8 / tflint 0.66.0 + ruleset.alicloud 0.1.0 / checkov 3.4.14 / node 26.13.1 local, node 22 in CI
 
 command                                              result
 ---------------------------------------------------  ------------------------------------
-terraform fmt -check -recursive infra (with drift)   exit 3, lists format-drift.tf
-terraform fmt -check -recursive infra (fixed)        exit 0
-envs/dev   terraform init -backend=false             exit 0
-envs/dev   terraform validate                        exit 0
-envs/test  terraform init -backend=false             exit 0
-envs/test  terraform validate                        exit 0
-envs/prod  terraform init -backend=false             exit 0
-envs/prod  terraform validate                        exit 0
-tflint (alicloud ruleset, 7 directories)             exit 0, no issues
-checkov --config-file checkov.yaml (with open rule)   exit 1, CKV_ALI_SG_OPEN_INGRESS FAILED
-checkov --config-file checkov.yaml (fixed)           exit 0, 2 passed, 0 failed
-node --test tests/                                   10 passed, exit 0
-terraform plan (dev, demo credentials)               exit 0, 8 to add
-plan summary + comment dry run (two runs)            identical body SHA256
+LOCAL terraform fmt -check -recursive infra          exit 0 (02-fmt-green.log)
+LOCAL envs/dev|test|prod init -backend=false         exit 0 each (03/04/05)
+LOCAL envs/dev|test|prod terraform validate          exit 0 each (03/04/05)
+LOCAL tflint (alicloud ruleset, 7 directories)       exit 0, no issues (08-tflint.log)
+LOCAL checkov --config-file checkov.yaml             exit 0, 2 passed 0 failed (07)
+LOCAL node --test                                    10 passed, exit 0 (09)
+LOCAL terraform plan (dev, demo credentials)         exit 0, 8 to add (10)
+LOCAL node scripts/check-workflow.py                 19 checks passed, exit 0 (12)
+LOCAL node scripts/check-png.mjs evidence            4 PNG valid, exit 0 (11)
+LOCAL node scripts/scan-comment.mjs (real PR body)  19 checks passed, exit 0 (14)
 
-full logs: docs/checks/01..10
+ACTIONS run 48830788652  push main                   success: fmt, validate x3, tflint, checkov, comment-scripts; plan skipped (15)
+ACTIONS run 48830980367  push demo/negative          failure: fmt exit 3 + checkov CKV_ALI_SG_OPEN_INGRESS; other gates green (16/17/18)
+ACTIONS run 48832868544  pull_request #1             failure: only plan-dev red (no dev secrets), 7 jobs green (19)
+ACTIONS run 48832312377  pull_request #1 demo        success: created comment 7628172506, 8 to add (20)
+ACTIONS run 48832868735  pull_request #1 demo        success: updated same comment, 9 to add, no duplicate (21)
+
+full logs: docs/checks/01..22

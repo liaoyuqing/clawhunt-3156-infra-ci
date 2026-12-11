@@ -1,0 +1,12 @@
+# 机器可读：PR 评论列表（真实 API 返回，2026-12-11T17:09Z 采集）
+# GET /repos/liaoyuqing/clawhunt-3156-infra-ci/issues/1/comments
+comments_total=1
+comment_id=7628172506
+comment_marker=infra-ci:terraform-plan-summary
+comment_created_at=2026-12-11T17:05:39Z
+comment_updated_at=2026-12-11T17:08:44Z
+comment_len_first=829
+comment_len_second=884
+plan_create_first=8
+plan_create_second=9
+duplicate_marker_comments=0

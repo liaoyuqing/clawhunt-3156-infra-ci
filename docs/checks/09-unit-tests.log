@@ -1,13 +1,16 @@
-﻿✔ summarizePlan counts every Terraform action (1.3209ms)
-✔ comment body carries the marker once and the counts table (1.459ms)
-✔ comment body never contains plan attribute values (0.4515ms)
-✔ scrubSecrets removes secret-shaped fragments (0.5299ms)
-✔ a plan without resource_changes is rejected (0.5428ms)
-✔ long address lists are truncated in the details block (0.6477ms)
-✔ first run creates exactly one plan comment (3.4869ms)
-✔ second run updates the same comment instead of adding a new one (0.5547ms)
-✔ duplicate marker comments collapse to one (0.3166ms)
-✔ a missing token is rejected before any request (0.4536ms)
+command: node --test
+exit: 0
+
+✔ summarizePlan counts every Terraform action (1.2775ms)
+✔ comment body carries the marker once and the counts table (0.8637ms)
+✔ comment body never contains plan attribute values (0.2463ms)
+✔ scrubSecrets removes secret-shaped fragments (0.4967ms)
+✔ a plan without resource_changes is rejected (0.7537ms)
+✔ long address lists are truncated in the details block (0.5795ms)
+✔ first run creates exactly one plan comment (2.1765ms)
+✔ second run updates the same comment instead of adding a new one (0.3909ms)
+✔ duplicate marker comments collapse to one (0.2563ms)
+✔ a missing token is rejected before any request (0.4425ms)
 ℹ tests 10
 ℹ suites 0
 ℹ pass 10
@@ -15,6 +18,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 434.3445
-
-TEST_EXIT=0
+ℹ duration_ms 541.602
