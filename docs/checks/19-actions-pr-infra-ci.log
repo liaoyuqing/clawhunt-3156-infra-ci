@@ -1,20 +1,20 @@
-# real GitHub Actions run of the main pipeline on pull request #1
-# url: https://github.com/liaoyuqing/clawhunt-3156-infra-ci/actions/runs/48840278356
-run_id: 48840278356
-event: pull_request
-branch: demo/pr-comment
-head_commit: 641e82d
-conclusion: failure
-job 150178050151 | terraform fmt | success
-job 150178050273 | tflint (alicloud ruleset) | success
-job 150178050314 | terraform validate (prod) | success
-job 150178050404 | checkov (high severity) | success
-job 150178050476 | plan comment scripts | success
-job 150178050513 | terraform validate (test) | success
-job 150178050573 | terraform plan (dev only) | failure
-job 150178050609 | terraform validate (dev) | success
-# real lines from the plan job log (GET /actions/jobs/150178050573/logs):
-Planning failed. Terraform encountered an error while generating this plan.
-Error: configuring Terraform Alibaba Cloud Provider: no valid credential sources for Terraform Alibaba Cloud Provider found.
-##[error]Process completed with exit code 1.
-note: this account has no secrets in the GitHub Environment dev, so the credential-dependent plan cannot run here; 7 of 8 jobs are green and the comment path is covered by the dedicated demo workflow (see 20-actions-pr-plan-comment.log).
+# PR #1 上主流水线全绿（plan-dev 自带离线计划模式）
+run_id: 48849561057
+event: pull_request   branch: demo/pr-comment   status: completed   conclusion: success
+head_sha: 697e4b6（分支 HEAD）
+
+jobs:
+  terraform fmt                 -> success
+  terraform validate (dev)      -> success
+  terraform validate (test)     -> success
+  terraform validate (prod)     -> success
+  tflint (alicloud ruleset)     -> success
+  checkov (high severity)       -> success
+  plan comment scripts          -> success
+  terraform plan (dev only)     -> success   （步骤：Terraform init / Terraform plan / Render plan summary / Upsert the sticky plan comment 全绿）
+
+plan 作业日志原文（离线模式分支）：
+  2026-12-11T18:38:57.3013901Z   echo '- dev secrets 未配置：本次为离线计划（运行时一次性占位凭据、-refresh=false、空 state、无 data source，不访问云端）。' >> "$GITHUB_STEP_SUMMARY"
+  2026-12-11T18:38:59.6145817Z   # alicloud_vpc.demo_extra will be created
+
+说明：plan-dev 与 PR 评论走同一个作业、同一份 scripts/sticky-comment.mjs；有 dev secrets 时进入真实云端计划分支，没有时进入离线计划分支，两条路径都产出同一条摘要评论。

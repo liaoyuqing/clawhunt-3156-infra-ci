@@ -1,0 +1,21 @@
+# 离线复现负向检查（AC1 + AC2）
+# 命令：node scripts/reproduce-negative.mjs
+# terraform 1.9.8 / checkov 3.4.14 / node 26.13.1（本机）
+
+temporary work dir: <系统临时目录>/infra-ci-repro-XXXXXX（已脱敏）
+source repository:  <仓库根目录>（已脱敏）
+terraform: terraform   checkov: checkov
+
+[PASS] step 1/4 terraform fmt -check -recursive (negative copy) -> EXIT 3 (expected non-zero)
+       infra\envs\dev\zz-repro-negative.tf
+[PASS] step 2/4 checkov --config-file checkov.yaml (negative copy) -> EXIT 1 (expected non-zero)
+       Check: CKV_ALI_SG_OPEN_INGRESS: "Ensure security group ingress rules do not allow 0.0.0.0/0"
+       FAILED for resource: alicloud_security_group_rule.repro_open
+[PASS] step 2b/4 checkov output names CKV_ALI_SG_OPEN_INGRESS and the failing resource
+[PASS] step 3/4 terraform fmt -check -recursive (clean copy) -> EXIT 0 (expected zero)
+[PASS] step 4/4 checkov --config-file checkov.yaml (clean copy) -> EXIT 0 (expected zero)
+       Passed checks: 2, Failed checks: 0, Skipped checks: 0
+
+RESULT: PASS (5/5 assertions)
+
+EXIT=0

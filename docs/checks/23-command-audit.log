@@ -1,0 +1,26 @@
+# 命令清单实测（干净副本，逐条执行，记录退出码）
+# 新增两行：离线负向复现与端到端测试，输出见 24-reproduce-negative.log / 25-sticky-e2e.log
+# 环境：Windows；terraform 1.9.8（本机下载）、tflint 0.55.1（本机下载 + 已构建的 alicloud 规则集插件）、checkov（pip 安装）、Node 26.13.1、Python 3.11。
+
+terraform version                                                                 EXIT=0
+terraform fmt -check -recursive infra                                              EXIT=0
+terraform -chdir=infra/envs/dev validate                                           EXIT=0   Success! The configuration is valid.
+terraform -chdir=infra/envs/test validate                                          EXIT=0   Success! The configuration is valid.
+terraform -chdir=infra/envs/prod validate                                          EXIT=0   Success! The configuration is valid.
+tflint --chdir=infra/envs/dev --config .tflint.hcl --format compact                EXIT=0
+tflint --chdir=infra/envs/test --config .tflint.hcl --format compact               EXIT=0
+tflint --chdir=infra/envs/prod --config .tflint.hcl --format compact               EXIT=0
+tflint --chdir=infra/modules/network --config .tflint.hcl --format compact         EXIT=0
+tflint --chdir=infra/modules/oss_bucket --config .tflint.hcl --format compact      EXIT=0
+tflint --chdir=infra/modules/rds --config .tflint.hcl --format compact             EXIT=0
+tflint --chdir=infra/modules/security_group --config .tflint.hcl --format compact  EXIT=0
+checkov --config-file checkov.yaml                                                 EXIT=0   Passed checks: 2, Failed checks: 0, Skipped checks: 0
+node scripts/check-png.mjs evidence                                                EXIT=0   all PNG headers valid（5 张）
+python scripts/check-workflow.py                                                   EXIT=0   31 checks passed
+node scripts/plan-summary.mjs --plan plan.json --environment dev --out plan-summary.json  EXIT=0
+node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run              EXIT=0   正文以标记行开头（不发起网络请求）
+
+node scripts/reproduce-negative.mjs                                                EXIT=0   RESULT: PASS (5/5 assertions)
+node --test（含 tests/sticky-comment.e2e.test.mjs，本地 mock GitHub API）          EXIT=0   11 tests / 11 pass / 0 fail
+
+说明：dev 的 validate 使用仓库外缓存 provider 的 .terraform 目录（离线），与 CI 上 terraform init 后 validate 等价；三个环境同一条命令均返回 0。

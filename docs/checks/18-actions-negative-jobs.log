@@ -1,13 +1,11 @@
-# isolation of the negative control: job map of run 48841454419 (branch demo/negative)
-run_id: 48841454419
-head_commit: becc3e4
-conclusion: failure
-job 150182246112 | terraform validate (test) | success
-job 150182246415 | tflint (alicloud ruleset) | success (30s)
-job 150182246462 | terraform fmt | failure (8s)
-job 150182246481 | plan comment scripts | success (8s)
-job 150182246499 | terraform validate (dev) | success
-job 150182246568 | terraform validate (prod) | success
-job 150182246598 | checkov (high severity) | failure (27s)
-job 150182248804 | terraform plan (dev only) | skipped
-summary: exactly two jobs are red (fmt and checkov); validate x3, tflint and comment-scripts stay green, so the red lights come from the two gates under test and not from a broken branch.
+# 负向运行 48851350984 的完整作业结果（隔离性验证）
+terraform fmt                 -> failure   （AC1 目标门禁）
+checkov (high severity)       -> failure   （AC2 目标门禁）
+terraform validate (dev)      -> success
+terraform validate (test)     -> success
+terraform validate (prod)     -> success
+tflint (alicloud ruleset)     -> success
+plan comment scripts          -> success
+terraform plan (dev only)     -> skipped   （push 事件不跑）
+
+结论：红灯只来自 fmt 与 checkov 两道门禁，其余作业保持绿，说明负向对照没有污染其它检查。

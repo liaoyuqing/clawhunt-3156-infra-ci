@@ -1,7 +1,11 @@
-# anonymous access (no token, no Authorization header), checked 2026-12-11T17:17Z
-codeload tar.gz HEAD main -> 200
-api contents (no auth) .github/workflows/infra-ci.yml -> 200 encoding=base64
-api contents (no auth) docs/checks/ac-states.log -> 200 encoding=base64
-api contents (no auth) evidence/checkov-open-ingress.png -> 200 encoding=base64
-api contents (no auth) README.md -> 200 encoding=base64
-api contents (no auth) scripts/sticky-comment.mjs -> 200 encoding=base64
+# 匿名访问实测（未登录、无 Cookie、无 token），时间 2026-12-12T03:07Z
+# codeload 用 curl：curl.exe -sS -o NUL -w "%{http_code}" --max-time 45 <url>
+GET https://codeload.github.com/liaoyuqing/clawhunt-3156-infra-ci/tar.gz/refs/heads/main -> 200
+
+# github.com 页面：本机 curl 直连在 45s 内超时（http_code 000，已知网络抖动），
+# 但用未登录 headless Microsoft Edge（--headless=new --virtual-time-budget=30000）同一时刻可正常加载并已落盘截图：
+#   /actions/runs/48851350984 -> evidence/actions-checkov-failure.png、actions-checkov-job.png
+#   /actions/runs/48849180001 -> evidence/actions-main-green.png
+#   /pull/1                 -> evidence/actions-pr-comment.png
+#   /actions/runs/48850170264 -> evidence/actions-pr-plan-run.png
+# 截图内可见未登录状态（右上角 Sign in），可证明匿名可读。

@@ -5,9 +5,10 @@
   "type": "module",
   "description": "Infrastructure CI for the member-space platform (terraform fmt, validate, tflint, checkov, dev plan comment).",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "reproduce:negative": "node scripts/reproduce-negative.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22 <23"
   }
 }

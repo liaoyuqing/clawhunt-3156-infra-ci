@@ -1,11 +1,14 @@
-# pull request #1 comment state, read with GET /repos/liaoyuqing/clawhunt-3156-infra-ci/issues/1/comments
-captured: 2026-12-11T17:57Z
-comments_total: 1
-comment_id: 7628172506
-comment_created_at: 2026-12-11T17:05:39Z (unchanged across four pushes)
-comment_updated_at: 2026-12-11T17:48:30Z (moved by run 48840278374)
-comment_length: 884 bytes
-duplicate_marker_comments: 0
-marker_count_in_repository: 1
-body_capture: evidence/pr-comment-body.md
-screenshot: evidence/actions-pr-comment.png (real browser page: the bot comment shows Edited, the run link and the counts table)
+# GitHub REST：PR #1 评论与 PR 状态快照（2026-12-11T19:01Z 之后）
+GET /repos/liaoyuqing/clawhunt-3156-infra-ci/issues/1/comments
+  total=1
+  id=7631351752
+  created_at=2026-12-11T18:56:50Z
+  updated_at=2026-12-11T19:01:05Z
+  body_len=951
+  marker=<!-- infra-ci:terraform-plan-summary -->（唯一一条）
+
+GET /repos/liaoyuqing/clawhunt-3156-infra-ci/pulls/1
+  state=open
+  commits=7（演示分支的多次真实推送）
+
+评论正文快照：evidence/pr-comment-body.md

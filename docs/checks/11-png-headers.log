@@ -1,14 +1,7 @@
-# command: node scripts/check-png.mjs evidence
-# exit: 0
-
-actions-checkov-failure-tall.png: signature=ok width=1920 height=3400 bytes=186146
-actions-checkov-failure.png: signature=ok width=1920 height=1500 bytes=137735
-actions-checkov-job.png: signature=ok width=1920 height=1400 bytes=75502
-actions-main-green.png: signature=ok width=1920 height=1400 bytes=131671
-actions-pr-comment.png: signature=ok width=1920 height=1500 bytes=125650
-actions-pr-demo-run.png: signature=ok width=1920 height=1500 bytes=78358
-checkov-open-ingress.png: signature=ok width=1500 height=269 bytes=24993
-fmt-drift.png: signature=ok width=1500 height=307 bytes=23277
-pipeline-green.png: signature=ok width=1500 height=364 bytes=28880
-pr-comment-live.png: signature=ok width=1500 height=668 bytes=42852
+# evidence/ 下真实页面截图的文件头与尺寸校验（node scripts/check-png.mjs evidence，EXIT=0）
+actions-checkov-failure.png: signature=ok width=1920 height=1600 bytes=148977
+actions-checkov-job.png:     signature=ok width=1920 height=1600 bytes=77504
+actions-main-green.png:      signature=ok width=1920 height=1400 bytes=131950
+actions-pr-comment.png:      signature=ok width=1920 height=1500 bytes=147948
+actions-pr-plan-run.png:     signature=ok width=1920 height=1600 bytes=156083
 all PNG headers valid

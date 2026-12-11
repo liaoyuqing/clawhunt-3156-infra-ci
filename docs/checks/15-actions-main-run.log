@@ -1,21 +1,17 @@
-# real GitHub Actions run on the default branch (public repository)
-# url: https://github.com/liaoyuqing/clawhunt-3156-infra-ci/actions/runs/48840807030
-# screenshot: evidence/actions-main-green.png (real browser page, headless Microsoft Edge, viewport 1920x1400)
-run_id: 48840807030
-run_number: 13
-event: push
-branch: main
-head_commit: adce7fe
-title: deliver: sync from local (rest fallback)
-status: completed
-conclusion: success
-duration: 45s
-job 150179931711 | plan comment scripts | success
-job 150179932199 | terraform fmt | success
-job 150179932230 | terraform validate (prod) | success
-job 150179932412 | terraform validate (dev) | success
-job 150179932453 | checkov (high severity) | success
-job 150179932532 | terraform validate (test) | success
-job 150179932571 | tflint (alicloud ruleset) | success
-job 150179933926 | terraform plan (dev only) | skipped
-note: the plan job is pull-request only, so a push run skips it by design.
+# 真实 GitHub Actions 运行（main 分支，2026-12-11T18:36:42Z 触发）
+run_id: 48849180001
+event: push   branch: main   status: completed   conclusion: success
+head_sha: 916216aeba9aa1dd8da80d750f5c3c6d283452ea
+
+jobs:
+  terraform fmt                 -> success
+  terraform validate (dev)      -> success
+  terraform validate (test)     -> success
+  terraform validate (prod)     -> success
+  tflint (alicloud ruleset)     -> success
+  checkov (high severity)       -> success
+  plan comment scripts          -> success
+  terraform plan (dev only)     -> skipped
+
+说明：plan-dev 只在 pull_request 事件上运行，push 事件按设计跳过（工作流 if 条件），不是失败。
+页面截图：evidence/actions-main-green.png

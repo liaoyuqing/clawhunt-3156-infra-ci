@@ -1,5 +1,5 @@
-# command: python scripts/check-workflow.py
-# exit: 0
+# 工作流静态断言（scripts/check-workflow.py）
+# 命令：python scripts/check-workflow.py
 
 [PASS] workflow is a mapping
 [PASS] triggers include push and pull_request
@@ -21,5 +21,19 @@
 [PASS] plan job is pull-request only
 [PASS] plan job renders a summary and upserts one comment
 [PASS] plan job does not target prod
+[PASS] plan job degrades to an offline plan when dev secrets are absent
+[PASS] plan job keeps the environment secrets as the preferred credential
+[PASS] exactly one workflow file (no side workflow)
+[PASS] read-only RAM policy is committed
+[PASS] RAM policy grants no write actions
+[PASS] RAM policy only uses read verbs
+[PASS] package.json pins the Node runtime to 22.x
+[PASS] package-lock.json is committed even without dependencies
+[PASS] every setup-node step is pinned to 22.14.0
+[PASS] offline negative reproduction script is committed
+[PASS] sticky comment end-to-end test is committed
 
-20 checks passed
+31 checks passed
+
+EXIT=
+0

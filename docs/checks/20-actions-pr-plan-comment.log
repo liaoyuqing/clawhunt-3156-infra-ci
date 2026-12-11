@@ -1,14 +1,14 @@
-# real GitHub Actions run of the pull-request comment demonstration
-# url: https://github.com/liaoyuqing/clawhunt-3156-infra-ci/actions/runs/48840278374
-run_id: 48840278374
-run_number: 3
-workflow: plan-comment-demo
-event: pull_request
-branch: demo/pr-comment
-head_commit: 641e82d
-job 150178049495 | dev plan summary comment (offline plan) | success
-conclusion: success
-credentials: generated inside the job at run time (export ALICLOUD_ACCESS_KEY=demo$(date +%s)$RANDOM, same pattern for the secret); no credential literal exists in the repository
-plan: terraform plan -refresh=false against an empty local state, no data source, so no cloud API call is made
-comment: one marker comment on pull request #1, updated in place (see 21-pr-comment-api.log)
-screenshot: evidence/actions-pr-demo-run.png (real browser page) and evidence/actions-pr-comment.png (real browser page of the comment)
+# PR #1 评论生命周期（当前工作流 plan-dev 自己产生/更新，无旁路工作流）
+
+1) 2026-12-11T18:39:01Z  run 48849561057（pull_request，697e4b6）
+   plan-dev 更新仓库里已存在的评论，comments_total=1。
+
+2) 2026-12-11T18:56:50Z  run 48852790555（pull_request，551be98）
+   旧评论被删除后，本次运行由 sticky-comment.mjs 新建评论 id=7631351752，comments_total=1，摘要为 12 个新增资源。
+
+3) 2026-12-11T19:01:05Z  run 48853579321（pull_request，610dc6e）
+   同一 PR 再推一次：评论 id 仍是 7631351752，created_at 不变，updated_at 前进到 19:01:05，comments_total=1。
+
+三次运行的评论查询结果（GitHub REST /issues/1/comments）：
+  total=1  id=7631351752  created=2026-12-11T18:56:50Z  updated=2026-12-11T19:01:05Z  len=951
+  duplicate=0（没有第二条带标记的评论）

@@ -96,6 +96,21 @@ if policy_file.is_file():
     check("RAM policy only uses read verbs",
           bool(re.search(r"\"[a-z]+:(Describe|List|Get)", policy_text)))
 
+import json
+
+package_json = json.loads(Path("package.json").read_text(encoding="utf-8"))
+check("package.json pins the Node runtime to 22.x", package_json.get("engines", {}).get("node") == ">=22 <23")
+check("package-lock.json is committed even without dependencies", Path("package-lock.json").is_file())
+setup_node_versions = [
+    str(step.get("with", {}).get("node-version", ""))
+    for job in jobs.values() for step in (job.get("steps", []) or [])
+    if "setup-node" in str(step.get("uses", ""))
+]
+check("every setup-node step is pinned to 22.14.0",
+      bool(setup_node_versions) and all(version == "22.14.0" for version in setup_node_versions))
+check("offline negative reproduction script is committed", Path("scripts/reproduce-negative.mjs").is_file())
+check("sticky comment end-to-end test is committed", Path("tests/sticky-comment.e2e.test.mjs").is_file())
+
 failed = [name for name, ok in results if not ok]
 for name, ok in results:
     status = "PASS" if ok else "FAIL"

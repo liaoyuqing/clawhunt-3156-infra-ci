@@ -1,14 +1,11 @@
-# negative control: real GitHub Actions run on branch demo/negative
-# url: https://github.com/liaoyuqing/clawhunt-3156-infra-ci/actions/runs/48841454419
-# screenshot: evidence/actions-checkov-failure.png (real browser page, the same run shows both red jobs)
-run_id: 48841454419
-run_number: 14
-event: push
-branch: demo/negative
-head_commit: becc3e4
-job 150182246462 | terraform fmt | failure (8s)
-command in job: terraform fmt -check -recursive infra
-terraform output line: infra/envs/dev/demo-open-ingress.tf
-annotation on the run page: terraform fmt - Process completed with exit code 3.
-exit_code: 3
-same job on main: success (run 48840807030, job 150179932199)
+# 真实 GitHub Actions：负向分支 fmt 失败（2026-12-11T18:48:30Z）
+run_id: 48851350984
+event: push   branch: demo/negative   status: completed   conclusion: failure
+head_sha: a987c7f（分支 HEAD，提交留痕见仓库 Commits）
+
+job terraform fmt -> failure
+作业日志：
+  2026-12-11T18:48:39.0161326Z infra/envs/dev/demo-open-ingress.tf
+  2026-12-11T18:48:39.0182069Z ##[error]Process completed with exit code 3.
+
+页面截图：evidence/actions-checkov-failure.png（Annotations 区显示 terraform fmt: Process completed with exit code 3）

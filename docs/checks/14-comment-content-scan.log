@@ -1,6 +1,5 @@
-# command: node scripts/scan-comment.mjs evidence/pr-comment-body.md
-# exit: 0
-
+# 扫描真实 PR 评论正文（evidence/pr-comment-body.md，评论 id 7631351752）
+# 命令：node scripts/scan-comment.mjs evidence/pr-comment-body.md  EXIT=0
 [PASS] no word: password
 [PASS] no word: passwd
 [PASS] no word: secret
@@ -20,6 +19,5 @@
 [PASS] no 40-char commit hash
 [PASS] has counts table
 [PASS] has resource addresses
-
-lines=28 bytes=884
+lines=31 bytes=953
 comment content scan passed

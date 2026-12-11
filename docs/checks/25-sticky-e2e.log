@@ -1,0 +1,24 @@
+# sticky comment 端到端测试（本地 mock GitHub API）
+# 命令：node --test
+
+✔ summarizePlan counts every Terraform action (1.1625ms)
+✔ comment body carries the marker once and the counts table (0.9202ms)
+✔ comment body never contains plan attribute values (0.2874ms)
+✔ scrubSecrets removes secret-shaped fragments (0.4296ms)
+✔ a plan without resource_changes is rejected (0.3996ms)
+✔ long address lists are truncated in the details block (0.3546ms)
+✔ sticky comment: create once, update the same comment, body stays clean (947.8788ms)
+✔ first run creates exactly one plan comment (3.0752ms)
+✔ second run updates the same comment instead of adding a new one (0.3527ms)
+✔ duplicate marker comments collapse to one (0.2077ms)
+✔ a missing token is rejected before any request (0.4261ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1395.6529
+
+EXIT=0
