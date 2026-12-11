@@ -130,6 +130,10 @@ jobs:
           checkov --config-file checkov.yaml --output cli 2>&1 | tee checkov-results.log
           status=${PIPESTATUS[0]}
           if [ "${status}" -ne 0 ]; then
+            # Publish the failing policy ids twice: as a workflow annotation, which
+            # the run page shows without signing in, and in the job summary.
+            findings=$(grep -E 'Check:|FAILED for resource' checkov-results.log | head -6 | paste -sd ' ' - || true)
+            echo "::error title=checkov failed::${findings}"
             {
               echo '### checkov: failing checks'
               echo

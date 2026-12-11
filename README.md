@@ -178,4 +178,6 @@ node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run
 
 ## 数据与安全声明
 
-所有资源名、桶名、CIDR、实例规格均为虚构演示值；仓库不含任何访问密钥、连接串、客户名称或个人数据。云凭证只在 CI 运行时由 GitHub Environment secrets 注入，不写入仓库、日志或计划评论。
+所有资源名、桶名、CIDR、实例规格均为虚构演示值；仓库不含任何访问密钥、连接串、客户名称或个人数据。生产 `plan-dev` 作业的云凭证只在 CI 运行时由 GitHub Environment `dev` 的 secrets 注入，不写入仓库、日志或计划评论。
+
+`plan-comment-demo.yml` 的离线计划**不包含任何真实或静态凭据**：该作业在每一步运行时用 shell 现场生成一次性值并导出（`export ALICLOUD_ACCESS_KEY="demo$(date +%s)$RANDOM"`、`export ALICLOUD_SECRET_KEY="demo$(date +%s%N)$RANDOM"`），仓库文件中没有任何凭据字面量；计划带 `-refresh=false` 且模板不含 data source，provider 只校验变量是否存在，因此这些一次性值不会发往任何云 API。
