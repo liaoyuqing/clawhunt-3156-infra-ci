@@ -118,12 +118,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Checkov
+        run: python3 -m pip install --quiet --disable-pip-version-check checkov
+      # Run the scanner directly instead of through an action wrapper so the
+      # failing check ids can be published to the job summary. The summary is
+      # visible without signing in, which keeps the failure evidence readable
+      # from a public repository.
       - name: Run Checkov
-        uses: bridgecrewio/checkov-action@8f1d48bece9b127ccabf900fbcb96517247cf094 # v12.2905.0
-        with:
-          config_file: checkov.yaml
-          output_format: cli
-          soft_fail: false
+        run: |
+          set +e
+          checkov --config-file checkov.yaml --output cli 2>&1 | tee checkov-results.log
+          status=${PIPESTATUS[0]}
+          if [ "${status}" -ne 0 ]; then
+            {
+              echo '### checkov: failing checks'
+              echo
+              echo '```text'
+              grep -E 'Check:|FAILED for resource|File:|Passed checks|Failed checks|Severity' checkov-results.log | head -40 || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "${status}"
 
   comment-scripts:
     name: plan comment scripts
