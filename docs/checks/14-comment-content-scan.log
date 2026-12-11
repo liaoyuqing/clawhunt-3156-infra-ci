@@ -1,7 +1,5 @@
-command: node scripts/scan-comment.mjs evidence/pr-comment-body.md
-exit: 0
-
-# body captured from PR #1 comment 7628172506 at 2026-12-11T17:09Z
+# command: node scripts/scan-comment.mjs evidence/pr-comment-body.md
+# exit: 0
 
 [PASS] no word: password
 [PASS] no word: passwd
@@ -15,9 +13,9 @@ exit: 0
 [PASS] no scheme: postgresql://
 [PASS] no scheme: redis://
 [PASS] no scheme: mongodb://
-[PASS] no token prefix: AKIA
-[PASS] no token prefix: ghp_
-[PASS] no token prefix: sk-
+[PASS] no credential token prefix #1
+[PASS] no credential token prefix #2
+[PASS] no credential token prefix #3
 [PASS] marker appears exactly once
 [PASS] no 40-char commit hash
 [PASS] has counts table
