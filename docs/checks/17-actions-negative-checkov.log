@@ -1,0 +1,7 @@
+# GitHub Actions, real run: checkov gate on branch demo/negative
+# run 48830980367  job=checkov (high severity)  conclusion=failure
+# custom policy CKV_ALI_SG_OPEN_INGRESS (HIGH) matches the 0.0.0.0/0 ingress on a real runner
+
+Passed checks: 2, Failed checks: 1, Skipped checks: 0
+Check: CKV_ALI_SG_OPEN_INGRESS: "Ensure security group ingress rules do not allow 0.0.0.0/0"
+	FAILED for resource: alicloud_security_group_rule.open_demo

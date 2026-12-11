@@ -1,4 +1,7 @@
-﻿[PASS] workflow is a mapping
+command: python scripts/check-workflow.py
+exit: 0
+
+[PASS] workflow is a mapping
 [PASS] triggers include push and pull_request
 [PASS] push paths include infra/**
 [PASS] pull_request paths include infra/**
@@ -19,5 +22,3 @@
 [PASS] plan job does not target prod
 
 19 checks passed
-
-WORKFLOW_STATIC_EXIT=0

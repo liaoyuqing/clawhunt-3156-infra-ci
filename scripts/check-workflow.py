@@ -64,8 +64,11 @@ check("tflint job uses the committed config",
       "--config" in tflint_runs and ".tflint.hcl" in tflint_runs)
 
 checkov_steps = jobs["checkov"].get("steps", [])
-check("checkov job uses checkov.yaml", any(s.get("with", {}).get("config_file") == "checkov.yaml" for s in checkov_steps))
-check("checkov job fails on findings", all(s.get("with", {}).get("soft_fail", False) is False for s in checkov_steps))
+checkov_runs = " ".join(str(s.get("run", "")) for s in checkov_steps)
+check("checkov job uses checkov.yaml", "--config-file checkov.yaml" in checkov_runs)
+check("checkov job fails on findings", 'exit "${status}"' in checkov_runs)
+check("checkov job publishes failing check ids to the job summary",
+      "GITHUB_STEP_SUMMARY" in checkov_runs and "FAILED for resource" in checkov_runs)
 
 plan = jobs["plan-dev"]
 check("plan job is limited to dev", plan.get("environment") == "dev")

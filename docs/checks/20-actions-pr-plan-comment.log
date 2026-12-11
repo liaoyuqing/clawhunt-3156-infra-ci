@@ -1,0 +1,7 @@
+# GitHub Actions 真实运行：PR #1 上的 plan 摘要评论作业
+# run 48832312377（PR 打开时）conclusion=success  -> 创建评论
+# run 48832868735（第二次推送后）conclusion=success -> 更新同一条评论
+
+# 评论列表（GET /repos/{owner}/{repo}/issues/1/comments）实测：comments=1
+# id=7628172506 marker=true created=2026-12-11T17:05:39Z updated=2026-12-11T17:08:44Z
+# 第一次 create=8 个资源（829 字节），第二次 create=9 个资源（884 字节），评论 id 未变 -> 只有一条且被原地更新

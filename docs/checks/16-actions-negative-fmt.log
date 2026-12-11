@@ -1,0 +1,9 @@
+# GitHub Actions, real run: fmt gate on branch demo/negative
+# run 48830980367  job=terraform fmt  conclusion=failure
+# the branch is app/ plus one deliberately mis-formatted infra/envs/dev/demo-open-ingress.tf
+
+Complete job name: terraform fmt
+##[group]Run terraform fmt -check -recursive infra
+terraform fmt -check -recursive infra
+infra/envs/dev/demo-open-ingress.tf
+##[error]Process completed with exit code 3.

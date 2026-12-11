@@ -1,7 +1,8 @@
-﻿checkov-open-ingress.png: signature=ok width=1500 height=307 bytes=18223
-fmt-drift.png: signature=ok width=1500 height=174 bytes=8475
-pipeline-green.png: signature=ok width=1500 height=554 bytes=40948
-pr-comment-dryrun.png: signature=ok width=1500 height=1086 bytes=60288
-all PNG headers valid
+command: node scripts/check-png.mjs evidence
+exit: 0
 
-PNG_CHECK_EXIT=0
+checkov-open-ingress.png: signature=ok width=1500 height=269 bytes=24993
+fmt-drift.png: signature=ok width=1500 height=307 bytes=23277
+pipeline-green.png: signature=ok width=1500 height=364 bytes=28880
+pr-comment-live.png: signature=ok width=1500 height=668 bytes=42852
+all PNG headers valid

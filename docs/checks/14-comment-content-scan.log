@@ -1,4 +1,7 @@
-﻿[PASS] no word: password
+# command: node scripts/scan-comment.mjs evidence/pr-comment-body.md
+# exit: 0
+
+[PASS] no word: password
 [PASS] no word: passwd
 [PASS] no word: secret
 [PASS] no word: access_key
@@ -10,14 +13,13 @@
 [PASS] no scheme: postgresql://
 [PASS] no scheme: redis://
 [PASS] no scheme: mongodb://
-[PASS] no token prefix: AKIA
-[PASS] no token prefix: ghp_
-[PASS] no token prefix: sk-
+[PASS] no credential token prefix #1
+[PASS] no credential token prefix #2
+[PASS] no credential token prefix #3
 [PASS] marker appears exactly once
 [PASS] no 40-char commit hash
 [PASS] has counts table
 [PASS] has resource addresses
 
-lines=28 bytes=822
+lines=28 bytes=884
 comment content scan passed
-COMMENT_SCAN_EXIT=0

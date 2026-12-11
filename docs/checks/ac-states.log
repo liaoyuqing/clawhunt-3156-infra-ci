@@ -1,13 +1,19 @@
-AC | 状态项 | 期望值 | 实测值 | 证据文件
-AC1 | terraform fmt -check -recursive（含格式偏差文件） | 非零退出并指出文件 | 退出码 3，输出 infra/envs/dev/format-drift.tf | docs/checks/01-fmt-negative.log; evidence/fmt-drift.png
-AC1 | terraform fmt -check -recursive（移除偏差后） | 退出码 0 | 退出码 0 | docs/checks/02-fmt-green.log
-AC2 | checkov（dev 加入 0.0.0.0/0 ingress） | 非零退出且 CKV_ALI_SG_OPEN_INGRESS 失败 | 退出码 1，对 alicloud_security_group_rule.open_demo FAILED | docs/checks/06-checkov-negative.log; evidence/checkov-open-ingress.png
-AC2 | checkov（移除违规规则后） | 0 失败 | Failed checks: 0，退出码 0 | docs/checks/07-checkov-green.log
-AC3 | sticky 评论首次运行 | 创建一条评论 | 单测断言 POST 一次，评论数 1 | docs/checks/09-unit-tests.log; tests/sticky-comment.test.mjs
-AC3 | sticky 评论第二次运行 | PATCH 同一条，不新增 | 单测断言评论数仍为 1，调用序列 GET/POST/GET/PATCH | docs/checks/09-unit-tests.log
-AC3 | 重复标记评论 | 收敛为一条 | 单测断言 removedDuplicates=1，剩余 1 条带标记评论 | docs/checks/09-unit-tests.log
-AC3 | 评论正文可重复生成 | 两次干跑完全一致 | 两次 SHA256 相同，IDENTICAL=True | docs/checks/10-sticky-dryrun.log; evidence/pr-comment-dryrun.png
-AC3 | PR 端到端（真实 Actions） | 平台侧只维护一条评论 | 未验证：本机无 Actions 运行环境与 dev Environment 凭证 | README 已知限制第 1 条; BLOCKER.md
-AC4 | 评论正文含计划属性值 | 不出现密码/密钥/连接串 | 正文仅计数、资源地址、短提交号、运行链接 | docs/checks/14-comment-content-scan.log
-AC4 | 单测注入含 password 与连接串的计划 | 评论不包含这些值 | 断言通过 | docs/checks/09-unit-tests.log; tests/plan-summary.test.mjs
-AC1/2 | 负向对照可复现性 | 移除临时文件后全绿 | fmt、tflint、checkov 均退出码 0 | docs/checks/00-pipeline-summary.txt
+# 机器可读验收状态表（AC 对照）。所有实测值取自真实命令/真实 Actions/真实 PR，不做推算。
+# 采集时间：2026-12-11T17:1xZ；仓库 main 已含本轮全部文件
+AC | 检查项 | 期望值 | 实测值 | 证据文件
+AC1 | 真实 Actions：demo/negative 分支 fmt 作业 | 非零退出并指出文件 | conclusion=failure，exit 3，输出 infra/envs/dev/demo-open-ingress.tf | docs/checks/16-actions-negative-fmt.log; evidence/fmt-drift.png
+AC1 | 真实 Actions：main 分支 fmt 作业 | success | conclusion=success（run 48830788652） | docs/checks/15-actions-main-run.log
+AC1 | 本地 fmt（无偏差） | 退出码 0 | exit 0 | docs/checks/02-fmt-green.log
+AC2 | 真实 Actions：demo/negative 分支 checkov 作业 | 非零退出且 CKV_ALI_SG_OPEN_INGRESS 命中 | conclusion=failure，Failed checks: 1，alicloud_security_group_rule.open_demo | docs/checks/17-actions-negative-checkov.log; evidence/checkov-open-ingress.png
+AC2 | 真实 Actions：main 分支 checkov 作业 | success | conclusion=success | docs/checks/15-actions-main-run.log
+AC2 | 负向对照的隔离性 | 只有 fmt 与 checkov 变红 | fmt=failure checkov=failure；validate x3/tflint/comment-scripts=success | docs/checks/18-actions-negative-jobs.log
+AC3 | 真实 PR #1：首次运行 | 创建 1 条评论 | comments_total=1，comment_id=7628172506，create=8，len=829 | docs/checks/20-actions-pr-plan-comment.log; docs/checks/21-pr-comment-api.log
+AC3 | 真实 PR #1：第二次推送 | 更新同一条，不新增 | comments_total 仍为 1，同 id 更新为 create=9，created_at 不变 updated_at=2026-12-11T17:08:44Z | docs/checks/21-pr-comment-api.log; evidence/pr-comment-live.png
+AC3 | 重复标记评论收敛 | 只留一条 | duplicate_marker_comments=0 | docs/checks/21-pr-comment-api.log
+AC3 | 评论脚本单元测试 | 10 通过 | 10 pass, exit 0 | docs/checks/09-unit-tests.log
+AC4 | 真实评论正文内容扫描 | 无密码/密钥/连接串/40 位哈希，标记唯一 | 19 项全 PASS，exit 0 | docs/checks/14-comment-content-scan.log
+AC4 | 真实评论正文人工核对 | 只有计数、资源地址、短提交号、运行链接 | 正文见 evidence/pr-comment-body.md（884 字节） | evidence/pr-comment-body.md
+BONUS | 真实 Actions：PR 上主流水线 | 除 plan 外全绿 | 8 个 job 中 7 success，plan 因缺 dev 凭证 failure（真实错误行已记录） | docs/checks/19-actions-pr-infra-ci.log
+BONUS | 工作流静态检查 | 19 项通过 | 19 checks passed, exit 0 | docs/checks/12-workflow-static.log
+BONUS | PNG 文件头 | 全部合法 | 4 个 PNG signature=ok | docs/checks/11-png-headers.log
+BONUS | 匿名可读 | codeload 与 API 均 200 | codeload 200；API contents 200（workflow/ac-states/png） | docs/checks/22-anonymous-access.log
