@@ -1,13 +1,13 @@
-# GitHub Actions, real run: complete job table of the negative control
-# run 48830980367  event=push  branch=demo/negative  conclusion=failure
-# only fmt and checkov turn red; validate x3, tflint and the comment scripts stay green,
-# so the red comes from those two gates themselves and not from a broken configuration
-
-JOB  terraform fmt              conclusion=failure
-JOB  checkov (high severity)    conclusion=failure
-JOB  terraform validate (dev)    conclusion=success
-JOB  terraform validate (test)   conclusion=success
-JOB  terraform validate (prod)   conclusion=success
-JOB  tflint (alicloud ruleset)  conclusion=success
-JOB  plan comment scripts      conclusion=success
-JOB  terraform plan (dev only)  conclusion=skipped
+# isolation of the negative control: job map of run 48841454419 (branch demo/negative)
+run_id: 48841454419
+head_commit: becc3e4
+conclusion: failure
+job 150182246112 | terraform validate (test) | success
+job 150182246415 | tflint (alicloud ruleset) | success (30s)
+job 150182246462 | terraform fmt | failure (8s)
+job 150182246481 | plan comment scripts | success (8s)
+job 150182246499 | terraform validate (dev) | success
+job 150182246568 | terraform validate (prod) | success
+job 150182246598 | checkov (high severity) | failure (27s)
+job 150182248804 | terraform plan (dev only) | skipped
+summary: exactly two jobs are red (fmt and checkov); validate x3, tflint and comment-scripts stay green, so the red lights come from the two gates under test and not from a broken branch.

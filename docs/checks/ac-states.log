@@ -1,19 +1,20 @@
-# 机器可读验收状态表（AC 对照）。所有实测值取自真实命令/真实 Actions/真实 PR，不做推算。
-# 采集时间：2026-12-11T17:1xZ；仓库 main 已含本轮全部文件
+# 机器可读验收状态表（AC 对照）。实测值取自真实 Actions 运行、真实公开页面截图与真实命令，不做推算。
+# 采集时间：2026-12-11T17:5xZ。页面截图方法：headless Microsoft Edge 访问下列公开 URL，viewport 1920 宽，直接落盘，未做任何渲染或拼接。
 AC | 检查项 | 期望值 | 实测值 | 证据文件
-AC1 | 真实 Actions：demo/negative 分支 fmt 作业 | 非零退出并指出文件 | conclusion=failure，exit 3，输出 infra/envs/dev/demo-open-ingress.tf | docs/checks/16-actions-negative-fmt.log; evidence/fmt-drift.png
-AC1 | 真实 Actions：main 分支 fmt 作业 | success | conclusion=success（run 48830788652） | docs/checks/15-actions-main-run.log
+AC1 | 真实 Actions（demo/negative，run 48841454419）fmt 作业 | 非零退出并指出文件 | conclusion=failure，exit 3，作业日志输出 infra/envs/dev/demo-open-ingress.tf，页面注释 Process completed with exit code 3. | evidence/actions-checkov-failure.png（真实页面截图）; docs/checks/16-actions-negative-fmt.log
+AC1 | 真实 Actions（main，run 48840807030）fmt 作业 | success | job 150179932199 conclusion=success | evidence/actions-main-green.png（真实页面截图）; docs/checks/15-actions-main-run.log
 AC1 | 本地 fmt（无偏差） | 退出码 0 | exit 0 | docs/checks/02-fmt-green.log
-AC2 | 真实 Actions：demo/negative 分支 checkov 作业 | 非零退出且 CKV_ALI_SG_OPEN_INGRESS 命中 | conclusion=failure，Failed checks: 1，alicloud_security_group_rule.open_demo | docs/checks/17-actions-negative-checkov.log; evidence/checkov-open-ingress.png
-AC2 | 真实 Actions：main 分支 checkov 作业 | success | conclusion=success | docs/checks/15-actions-main-run.log
-AC2 | 负向对照的隔离性 | 只有 fmt 与 checkov 变红 | fmt=failure checkov=failure；validate x3/tflint/comment-scripts=success | docs/checks/18-actions-negative-jobs.log
-AC3 | 真实 PR #1：首次运行 | 创建 1 条评论 | comments_total=1，comment_id=7628172506，create=8，len=829 | docs/checks/20-actions-pr-plan-comment.log; docs/checks/21-pr-comment-api.log
-AC3 | 真实 PR #1：第二次推送 | 更新同一条，不新增 | comments_total 仍为 1，同 id 更新为 create=9，created_at 不变 updated_at=2026-12-11T17:08:44Z | docs/checks/21-pr-comment-api.log; evidence/pr-comment-live.png
-AC3 | 重复标记评论收敛 | 只留一条 | duplicate_marker_comments=0 | docs/checks/21-pr-comment-api.log
+AC2 | 真实 Actions（run 48841454419，job 150182246598）checkov 作业 | 非零退出且 CKV_ALI_SG_OPEN_INGRESS 命中 | conclusion=failure，Passed 2 / Failed 1，CKV_ALI_SG_OPEN_INGRESS FAILED for alicloud_security_group_rule.open_demo，页面注释同名文本，exit 1 | evidence/actions-checkov-failure.png（真实页面截图，画面含 CKV 文本）; docs/checks/17-actions-negative-checkov.log
+AC2 | 真实 Actions（main）checkov 作业 | success | job 150179932453 conclusion=success | evidence/actions-main-green.png; docs/checks/15-actions-main-run.log
+AC2 | 负向对照的隔离性 | 只有 fmt 与 checkov 变红 | 8 个 job 中 fmt、checkov 为 failure；validate x3、tflint、plan comment scripts 为 success；plan 按设计 skipped | docs/checks/18-actions-negative-jobs.log
+AC3 | 真实 PR #1（run 48832312377）首次运行 | 创建 1 条评论 | comment_id=7628172506 created=2026-12-11T17:05:39Z create=8 | docs/checks/20-actions-pr-plan-comment.log; docs/checks/21-pr-comment-api.log
+AC3 | 真实 PR #1（run 48832868735）第二次推送 | 更新同一条，不新增 | comments_total=1，同 id，updated=2026-12-11T17:08:44Z，create=9 | docs/checks/21-pr-comment-api.log
+AC3 | 真实 PR #1（run 48840278374）运行时生成凭据后的第二次验证 | 同上，且评论仍只有一条 | comments_total=1，同 id，updated=2026-12-11T17:48:30Z，len=884，duplicate=0 | evidence/actions-pr-comment.png（真实页面截图）; evidence/actions-pr-demo-run.png; docs/checks/21-pr-comment-api.log
 AC3 | 评论脚本单元测试 | 10 通过 | 10 pass, exit 0 | docs/checks/09-unit-tests.log
 AC4 | 真实评论正文内容扫描 | 无密码/密钥/连接串/40 位哈希，标记唯一 | 19 项全 PASS，exit 0 | docs/checks/14-comment-content-scan.log
-AC4 | 真实评论正文人工核对 | 只有计数、资源地址、短提交号、运行链接 | 正文见 evidence/pr-comment-body.md（884 字节） | evidence/pr-comment-body.md
-BONUS | 真实 Actions：PR 上主流水线 | 除 plan 外全绿 | 8 个 job 中 7 success，plan 因缺 dev 凭证 failure（真实错误行已记录） | docs/checks/19-actions-pr-infra-ci.log
-BONUS | 工作流静态检查 | 19 项通过 | 19 checks passed, exit 0 | docs/checks/12-workflow-static.log
-BONUS | PNG 文件头 | 全部合法 | 4 个 PNG signature=ok | docs/checks/11-png-headers.log
-BONUS | 匿名可读 | codeload 与 API 均 200 | codeload 200；API contents 200（workflow/ac-states/png） | docs/checks/22-anonymous-access.log
+AC4 | 真实评论正文人工核对 | 只有计数、资源地址、短提交号、运行链接 | 正文见 evidence/pr-comment-body.md（884 字节）；画面对照 evidence/actions-pr-comment.png | evidence/pr-comment-body.md
+BONUS | 真实 Actions：PR 上主流水线（run 48840278356） | 除 plan 外全绿 | 8 个 job 中 7 success，plan 因环境无 secrets 失败（真实错误行已记录） | docs/checks/19-actions-pr-infra-ci.log
+BONUS | 工作流静态检查 | 20 项通过 | 20 checks passed, exit 0 | docs/checks/12-workflow-static.log
+BONUS | PNG 文件头 | 全部合法 | 10 个 PNG signature/IHDR 合法 | docs/checks/11-png-headers.log
+BONUS | 匿名可读 | codeload 与 API 均 200 | codeload 200；API contents 200（workflow/ac-states/截图） | docs/checks/22-anonymous-access.log
+BONUS | 仓库无静态凭据 | 任何文件都不含凭据字面量 | plan-comment-demo.yml 在作业运行时生成一次性值；仓库检索 credential 字面量命中 0 | README.md 安全说明; .github/workflows/plan-comment-demo.yml

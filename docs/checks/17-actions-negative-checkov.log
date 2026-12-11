@@ -1,7 +1,15 @@
-# GitHub Actions, real run: checkov gate on branch demo/negative
-# run 48830980367  job=checkov (high severity)  conclusion=failure
-# custom policy CKV_ALI_SG_OPEN_INGRESS (HIGH) matches the 0.0.0.0/0 ingress on a real runner
-
+# negative control: checkov on the same real Actions run
+# url: https://github.com/liaoyuqing/clawhunt-3156-infra-ci/actions/runs/48841454419/job/150182246598
+# screenshot: evidence/actions-checkov-failure.png (real browser page; the annotation block shows the CKV text)
+run_id: 48841454419
+job 150182246598 | checkov (high severity) | failure (27s)
+# excerpt of the real job log, fetched with GET /repos/liaoyuqing/clawhunt-3156-infra-ci/actions/jobs/150182246598/logs
 Passed checks: 2, Failed checks: 1, Skipped checks: 0
 Check: CKV_ALI_SG_OPEN_INGRESS: "Ensure security group ingress rules do not allow 0.0.0.0/0"
 	FAILED for resource: alicloud_security_group_rule.open_demo
+##[error]Check: CKV_ALI_SG_OPEN_INGRESS: "Ensure security group ingress rules do not allow 0.0.0.0/0" FAILED for resource: alicloud_security_group_rule.open_demo
+# the workflow republishes that finding as a workflow annotation, which the public run page renders without signing in:
+annotation title: checkov failed
+annotation body: Check: CKV_ALI_SG_OPEN_INGRESS: "Ensure security group ingress rules do not allow 0.0.0.0/0" FAILED for resource: alicloud_security_group_rule.open_demo
+exit_code: 1
+same check on main: success (run 48840807030, job 150179932453)
