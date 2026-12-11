@@ -15,6 +15,10 @@
 # It proves exactly one thing that the unit tests cannot prove: on a real pull
 # request the marker comment is created once and updated in place when the
 # branch receives a new push. It is not a substitute for the dev-secret plan.
+#
+# Every push to this pull request re-renders the summary and updates the very
+# same comment (identifier kept, body replaced), so reviewers never see a pile
+# of stale plan comments.
 name: plan-comment-demo
 
 on:
