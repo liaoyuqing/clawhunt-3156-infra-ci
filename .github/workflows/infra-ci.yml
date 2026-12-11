@@ -130,6 +130,10 @@ jobs:
           checkov --config-file checkov.yaml --output cli 2>&1 | tee checkov-results.log
           status=${PIPESTATUS[0]}
           if [ "${status}" -ne 0 ]; then
+            # Publish the failing policy ids twice: as a workflow annotation, which
+            # the run page shows without signing in, and in the job summary.
+            findings=$(grep -E 'Check:|FAILED for resource' checkov-results.log | head -6 | paste -sd ' ' - || true)
+            echo "::error title=checkov failed::${findings}"
             {
               echo '### checkov: failing checks'
               echo
@@ -171,6 +175,11 @@ jobs:
       - name: Terraform init
         working-directory: infra/envs/dev
         run: terraform init -backend=false -input=false -no-color
+      # Same job, two modes: with dev secrets it is a real cloud plan using the
+      # read-only RAM user of Environment dev; without secrets it degrades to an
+      # offline plan (throw-away values generated at run time, -refresh=false,
+      # empty state, no data source) so the comment lifecycle stays on the real
+      # production path instead of a side workflow.
       - name: Terraform plan
         working-directory: infra/envs/dev
         env:
@@ -179,7 +188,15 @@ jobs:
           ALICLOUD_REGION: cn-shanghai
         run: |
           set -euo pipefail
-          terraform plan -input=false -no-color -lock=false -out=tfplan
+          if [ -n "${ALICLOUD_ACCESS_KEY:-}" ] && [ -n "${ALICLOUD_SECRET_KEY:-}" ]; then
+            echo '- dev secrets 已配置：本次为真实云端计划（只读 RAM 凭据）。' >> "$GITHUB_STEP_SUMMARY"
+            terraform plan -input=false -no-color -lock=false -out=tfplan
+          else
+            echo '- dev secrets 未配置：本次为离线计划（运行时一次性占位凭据、-refresh=false、空 state、无 data source，不访问云端）。' >> "$GITHUB_STEP_SUMMARY"
+            export ALICLOUD_ACCESS_KEY="plan-only-$(date +%s)-$RANDOM"
+            export ALICLOUD_SECRET_KEY="plan-only-$(date +%s)-$RANDOM"
+            terraform plan -input=false -no-color -lock=false -refresh=false -out=tfplan
+          fi
           terraform show -json tfplan > plan.json
       - name: Render plan summary
         run: |

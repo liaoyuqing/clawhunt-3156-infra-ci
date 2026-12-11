@@ -1,12 +1,21 @@
-# GitHub Actions, real run: main branch, every gate green
-# run 48830788652  event=push  branch=main  conclusion=success
-# source: GET /repos/{owner}/{repo}/actions/runs/48830788652/jobs (read only)
-
-JOB  terraform fmt             conclusion=success
-JOB  terraform validate (dev)   conclusion=success
-JOB  terraform validate (test)  conclusion=success
-JOB  terraform validate (prod)  conclusion=success
-JOB  tflint (alicloud ruleset) conclusion=success
-JOB  checkov (high severity)   conclusion=success
-JOB  plan comment scripts     conclusion=success
-JOB  terraform plan (dev only) conclusion=skipped   # push events do not plan, by design
+# real GitHub Actions run on the default branch (public repository)
+# url: https://github.com/liaoyuqing/clawhunt-3156-infra-ci/actions/runs/48840807030
+# screenshot: evidence/actions-main-green.png (real browser page, headless Microsoft Edge, viewport 1920x1400)
+run_id: 48840807030
+run_number: 13
+event: push
+branch: main
+head_commit: adce7fe
+title: deliver: sync from local (rest fallback)
+status: completed
+conclusion: success
+duration: 45s
+job 150179931711 | plan comment scripts | success
+job 150179932199 | terraform fmt | success
+job 150179932230 | terraform validate (prod) | success
+job 150179932412 | terraform validate (dev) | success
+job 150179932453 | checkov (high severity) | success
+job 150179932532 | terraform validate (test) | success
+job 150179932571 | tflint (alicloud ruleset) | success
+job 150179933926 | terraform plan (dev only) | skipped
+note: the plan job is pull-request only, so a push run skips it by design.

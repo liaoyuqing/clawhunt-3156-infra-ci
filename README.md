@@ -21,10 +21,10 @@
 | `scripts/sticky-comment.mjs` | 查找并更新带固定标记的 PR 评论，重复运行只维护一条 |
 | `scripts/check-workflow.py` | 工作流静态检查（SHA 固定、权限、路径、plan 范围） |
 | `scripts/check-png.mjs` | 只校验 PNG 文件头（签名与 IHDR 宽高） |
-| `scripts/render-log-png.ps1` | 把真实日志逐行渲染成 PNG |
+| `scripts/render-log-png.ps1` | 辅助脚本：把真实日志逐行渲染成 PNG，作为页面截图之外的文本补充 |
 | `tests/` | Node 原生测试 |
-| `docs/checks/` | 全部检查的真实日志，15–21 号直接来自 GitHub Actions 与 PR 评论接口 |
-| `evidence/` | 由日志与真实评论正文渲染的 PNG 证据 |
+| `docs/checks/` | 全部检查的真实日志，15–21 号直接来自 GitHub Actions 运行与 PR 评论接口 |
+| `evidence/` | `actions-*.png` 为真实浏览器访问公开 GitHub 页面后的截图；`fmt-drift.png`、`checkov-open-ingress.png`、`pipeline-green.png`、`pr-comment-live.png` 是由日志渲染的补充图（正文按此标注） |
 
 ## 依赖与运行环境
 
@@ -59,7 +59,7 @@ Windows 下构建产物放到 `%USERPROFILE%\.tflint.d\plugins\tflint-ruleset-al
 terraform fmt -check -recursive infra
 ```
 
-预期退出码 0（`docs/checks/02-fmt-green.log`）。负向对照见 `demo/negative` 分支：多一个故意写坏的 `infra/envs/dev/demo-open-ingress.tf`，真实 Actions 上 fmt 作业退出码 3 并列出该文件（`docs/checks/16-actions-negative-fmt.log`、`evidence/fmt-drift.png`）。
+预期退出码 0（`docs/checks/02-fmt-green.log`）。负向对照见 `demo/negative` 分支：多一个故意写坏的 `infra/envs/dev/demo-open-ingress.tf`，真实 Actions 上 fmt 作业退出码 3 并列出该文件（`docs/checks/16-actions-negative-fmt.log`、真实页面截图 `evidence/actions-checkov-failure.png`、日志渲染补充图 `evidence/fmt-drift.png`）。
 
 ### 2. 三环境初始化与校验
 
@@ -86,7 +86,7 @@ done
 checkov --config-file checkov.yaml
 ```
 
-预期 `Failed checks: 0`、退出码 0（`07-checkov-green.log`）。负向对照在 `demo/negative` 分支加入一条 `cidr_ip = "0.0.0.0/0"` 的 ingress 规则，真实 Actions 上 `CKV_ALI_SG_OPEN_INGRESS` 对 `alicloud_security_group_rule.open_demo` FAILED、退出码 1（`docs/checks/17-actions-negative-checkov.log`、`evidence/checkov-open-ingress.png`）。
+预期 `Failed checks: 0`、退出码 0（`07-checkov-green.log`）。负向对照在 `demo/negative` 分支加入一条 `cidr_ip = "0.0.0.0/0"` 的 ingress 规则，真实 Actions 上 `CKV_ALI_SG_OPEN_INGRESS` 对 `alicloud_security_group_rule.open_demo` FAILED、退出码 1（`docs/checks/17-actions-negative-checkov.log`、真实页面截图 `evidence/actions-checkov-failure.png`，画面内的注释文本就是该命中项、日志渲染补充图 `evidence/checkov-open-ingress.png`）。
 
 ### 5. 单元测试
 
@@ -140,9 +140,9 @@ node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run
 
 | AC | 操作 | 预期 | 实测（真实 Actions / 真实 PR） | 证据 |
 | --- | --- | --- | --- | --- |
-| 1 格式错误使 fmt 失败 | `demo/negative` 分支多一个写坏的 `.tf` 后推送到真实仓库 | 非零退出并列出文件 | 作业 `terraform fmt` failure，退出码 3，输出 `infra/envs/dev/demo-open-ingress.tf`；main 上同作业 success | `16-actions-negative-fmt.log`、`15-actions-main-run.log`、`evidence/fmt-drift.png` |
-| 2 0.0.0.0/0 入站使 checkov 失败 | `demo/negative` 分支加入 `cidr_ip = "0.0.0.0/0"` 的 ingress | 非零退出且安全组策略命中 | 作业 `checkov (high severity)` failure，`CKV_ALI_SG_OPEN_INGRESS` 对 `alicloud_security_group_rule.open_demo` FAILED；main 上 success | `17-actions-negative-checkov.log`、`evidence/checkov-open-ingress.png` |
-| 3 同一 PR 只维护一条计划评论 | 打开 PR #1，再向同一分支推第二次提交 | 只一条评论，第二次更新而非新增 | `comments_total=1`；评论 `7628172506` 由 8 个新增资源更新为 9 个，`created_at` 不变 | `20-actions-pr-plan-comment.log`、`21-pr-comment-api.log`、`evidence/pr-comment-live.png` |
+| 1 格式错误使 fmt 失败 | `demo/negative` 分支多一个写坏的 `.tf` 后推送到真实仓库 | 非零退出并列出文件 | 作业 `terraform fmt` failure，退出码 3，输出 `infra/envs/dev/demo-open-ingress.tf`；main 上同作业 success | `16-actions-negative-fmt.log`、`15-actions-main-run.log`、`evidence/actions-checkov-failure.png`（真实页面） |
+| 2 0.0.0.0/0 入站使 checkov 失败 | `demo/negative` 分支加入 `cidr_ip = "0.0.0.0/0"` 的 ingress | 非零退出且安全组策略命中 | 作业 `checkov (high severity)` failure，运行页注释显示 `CKV_ALI_SG_OPEN_INGRESS` 对 `alicloud_security_group_rule.open_demo` FAILED；main 上 success | `17-actions-negative-checkov.log`、`evidence/actions-checkov-failure.png`（真实页面，注释文本可见） |
+| 3 同一 PR 只维护一条计划评论 | 打开 PR #1，再向同一分支推送 | 只一条评论，后续推送更新而非新增 | `comments_total=1`；评论 `7628172506` 由 8 个新增资源更新为 9 个，`created_at` 始终不变，第三次运行（run 48840278374）后仍为同一条 | `20-actions-pr-plan-comment.log`、`21-pr-comment-api.log`、`evidence/actions-pr-comment.png`（真实页面） |
 | 4 评论不含密码/密钥/连接串 | 扫描真实评论正文 | 不出现这些值 | 19 项扫描全 PASS：无 password/secret/access_key/连接串前缀、标记唯一、无 40 位哈希 | `14-comment-content-scan.log`、`evidence/pr-comment-body.md` |
 
 负向对照的隔离性：`demo/negative` 分支上只有 fmt 与 checkov 两个作业变红，validate×3、tflint、comment-scripts 仍为绿（`docs/checks/18-actions-negative-jobs.log`），说明红灯来自这两道门禁本身。
@@ -156,26 +156,29 @@ node scripts/sticky-comment.mjs --summary plan-summary.json --dry-run
 | `docs/checks/09-unit-tests.log` | 10 个 Node 用例 |
 | `docs/checks/10-sticky-dryrun.log` | 真实计划摘要 + 两次干跑（正文一致） |
 | `docs/checks/11-png-headers.log` | PNG 文件头校验（签名/宽高/字节数） |
-| `docs/checks/12-workflow-static.log` | 工作流静态检查 19 项 |
+| `docs/checks/12-workflow-static.log` | 工作流静态检查 20 项 |
 | `docs/checks/14-comment-content-scan.log` | 真实评论正文的 19 项内容扫描 |
-| `docs/checks/15-actions-main-run.log` | main 分支真实 Actions 全绿（run 48830788652） |
-| `docs/checks/16-actions-negative-fmt.log` | 真实 Actions 上 fmt 失败 |
-| `docs/checks/17-actions-negative-checkov.log` | 真实 Actions 上 checkov 命中 0.0.0.0/0 入站 |
+| `docs/checks/15-actions-main-run.log` | main 分支真实 Actions 全绿（run 48840807030，页面截图 `evidence/actions-main-green.png`） |
+| `docs/checks/16-actions-negative-fmt.log` | 真实 Actions 上 fmt 失败（run 48841454419） |
+| `docs/checks/17-actions-negative-checkov.log` | 真实 Actions 上 checkov 命中 0.0.0.0/0 入站，含运行页面注释原文 |
 | `docs/checks/18-actions-negative-jobs.log` | 负向对照的完整 job 结果（只有两道门禁红） |
 | `docs/checks/19-actions-pr-infra-ci.log` | PR 上主流水线 7 绿 1 红（plan 缺 dev 凭证的真实错误行） |
 | `docs/checks/20-actions-pr-plan-comment.log`、`21-pr-comment-api.log` | 评论创建与原地更新的真实 API 结果 |
 | `docs/checks/22-anonymous-access.log` | 无令牌匿名读取实测 |
-| `evidence/*.png` | 由日志与真实评论正文渲染的截图，画面内容与来源文件逐行一致 |
+| `evidence/actions-*.png` | 真实浏览器（headless Microsoft Edge，1920 宽视口）访问公开 GitHub Actions / PR 页面后的截图，未加工 |
+| `evidence/*.png`（其余） | 由日志逐行渲染的补充图，正文按“日志渲染图”标注 |
 
 ## 已知限制
 
 1. **生产 plan 作业在无凭证的 PR 上必然失败**：`plan-dev` 需要 GitHub Environment `dev` 的云凭证，本账号的仓库没有配置这些 secrets，所以 PR #1 上该作业在 `configure provider: no valid credential sources` 处退出 1（`19-actions-pr-infra-ci.log`）；其余 7 个作业全绿。评论链路本身由 `plan-comment-demo.yml` 在真实 PR 上验证通过。仓库接入真实凭证后，`plan-dev` 会直接产出同结构的摘要评论。
 2. **plan 使用本地空状态**：CI plan 步骤以 `-backend=false` 初始化，未连接远程 state，摘要反映“从零创建”的演示计划。接入真实 OSS 后端时需要在 plan 作业注入 `-backend-config`，计划数量会随真实 state 改变。
 3. **alicloud 规则集无发布版本**：上游 README 明确说明尚未发布 release，本地与 CI 都是源码构建。CI 使用 `go install ...@latest`，建议接入后固定到某个 commit。
-4. **截图是日志渲染图**：本机没有可截图的桌面终端，`evidence/*.png` 由 `scripts/render-log-png.ps1` 从对应日志（或从 PR 真实评论正文）逐行渲染，未手工编造内容；权威证据始终是同目录的 `.log` 与 `evidence/pr-comment-body.md`。
+4. **证据分三类，正文逐张标注**：（a）`evidence/actions-*.png` 是真实浏览器访问公开 GitHub 页面（运行页、作业页、PR 页）的截图，画面里能看到红色失败标记、作业名与 checkov 注释原文；（b）`test-*.log` / `docs/checks/*.log` 是同值的文本日志，含命令与退出码；（c）`fmt-drift.png`、`checkov-open-ingress.png`、`pipeline-green.png`、`pr-comment-live.png` 是按日志逐行渲染的补充图，只作版式参考，权威内容以（a）（b）为准。
 5. **受限网络下的 provider 下载**：本机直连 Terraform Registry 获取 alicloud provider 签名文件失败，本地复现使用阿里云 Terraform 镜像；CI 在 GitHub 托管运行器上直连官方 registry，不需要该镜像配置。
 6. **未执行 apply**：仓库只做格式、校验、静态检查与计划，不含 apply 步骤，也不在 prod 上 plan。
 
 ## 数据与安全声明
 
-所有资源名、桶名、CIDR、实例规格均为虚构演示值；仓库不含任何访问密钥、连接串、客户名称或个人数据。云凭证只在 CI 运行时由 GitHub Environment secrets 注入，不写入仓库、日志或计划评论。
+所有资源名、桶名、CIDR、实例规格均为虚构演示值；仓库不含任何访问密钥、连接串、客户名称或个人数据。生产 `plan-dev` 作业的云凭证只在 CI 运行时由 GitHub Environment `dev` 的 secrets 注入，不写入仓库、日志或计划评论。
+
+`plan-comment-demo.yml` 的离线计划**不包含任何真实或静态凭据**：该作业在每一步运行时用 shell 现场生成一次性值并导出（`export ALICLOUD_ACCESS_KEY="demo$(date +%s)$RANDOM"`、`export ALICLOUD_SECRET_KEY="demo$(date +%s%N)$RANDOM"`），仓库文件中没有任何凭据字面量；计划带 `-refresh=false` 且模板不含 data source，provider 只校验变量是否存在，因此这些一次性值不会发往任何云 API。

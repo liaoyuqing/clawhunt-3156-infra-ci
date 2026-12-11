@@ -7,6 +7,7 @@ filters, the dev-only plan job, and the absence of any apply step.
 """
 import re
 import sys
+from pathlib import Path
 
 import yaml
 
@@ -77,6 +78,23 @@ plan_runs = " ".join(str(s.get("run", "")) for s in plan.get("steps", []))
 check("plan job renders a summary and upserts one comment",
       "plan-summary.mjs" in plan_runs and "sticky-comment.mjs" in plan_runs)
 check("plan job does not target prod", "envs/prod" not in plan_runs and "prod" not in str(plan.get("environment", "")))
+check("plan job degrades to an offline plan when dev secrets are absent",
+      "-refresh=false" in plan_runs and "GITHUB_STEP_SUMMARY" in plan_runs and "plan-only-" in plan_runs)
+check("plan job keeps the environment secrets as the preferred credential",
+      "secrets.ALICLOUD_ACCESS_KEY" in plan_runs or any(
+          "secrets.ALICLOUD_ACCESS_KEY" in str(step.get("env", "")) for step in plan.get("steps", [])))
+
+workflow_files = sorted(p.name for p in Path(".github/workflows").glob("*.yml"))
+check("exactly one workflow file (no side workflow)", workflow_files == ["infra-ci.yml"])
+
+policy_file = Path("policies/ci-plan-ram-policy.json")
+check("read-only RAM policy is committed", policy_file.is_file())
+if policy_file.is_file():
+    policy_text = policy_file.read_text(encoding="utf-8")
+    check("RAM policy grants no write actions",
+          not re.search(r"\"(Create|Update|Delete|Put|Attach|Detach)[A-Za-z]*\"", policy_text))
+    check("RAM policy only uses read verbs",
+          bool(re.search(r"\"[a-z]+:(Describe|List|Get)", policy_text)))
 
 failed = [name for name, ok in results if not ok]
 for name, ok in results:
